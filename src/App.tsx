@@ -12,6 +12,7 @@ import Tasks from "./pages/Tasks";
 import Members from "./pages/Members";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import CreateProject from "./pages/CreateProject";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/" element={<AppLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="projects" element={<Projects />} />
+              <Route path="projects/create" element={<CreateProject />} />
               <Route path="tasks" element={<Tasks />} />
               <Route path="members" element={<Members />} />
               <Route path="calendar" element={<Dashboard />} />

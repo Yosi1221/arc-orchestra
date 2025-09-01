@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Bot, 
   Calendar, 
@@ -72,6 +73,8 @@ const recentAnnouncements = [
 ];
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+  
   return (
     <div className="p-6 space-y-6 animate-fade-in">
       {/* Header */}
@@ -80,7 +83,7 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold text-gradient">Dashboard</h1>
           <p className="text-muted-foreground mt-1">Welcome back to ARC Mission Control</p>
         </div>
-        <Button className="btn-tech">
+        <Button className="btn-tech" onClick={() => navigate("/projects/create")}>
           <Plus className="w-4 h-4 mr-2" />
           New Project
         </Button>

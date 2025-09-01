@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Plus, 
   Search, 
@@ -111,6 +112,7 @@ const priorityColors = {
 };
 
 export default function Projects() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
@@ -129,7 +131,7 @@ export default function Projects() {
           <h1 className="text-3xl font-bold text-gradient">Projects</h1>
           <p className="text-muted-foreground mt-1">Manage and track all robotics projects</p>
         </div>
-        <Button className="btn-tech">
+        <Button className="btn-tech" onClick={() => navigate("/projects/create")}>
           <Plus className="w-4 h-4 mr-2" />
           New Project
         </Button>
