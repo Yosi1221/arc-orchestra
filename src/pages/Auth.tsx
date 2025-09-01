@@ -110,12 +110,11 @@ const Auth = () => {
         try {
           const confirmUrl = `${window.location.origin}/auth/confirm?token=${data.user.id}`;
           
-          const { data: emailData, error: emailError } = await supabase.functions.invoke('send-welcome-email', {
+          const { data: emailData, error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
             body: {
               name: fullName,
               email: email,
               role: selectedRole,
-              confirmUrl: confirmUrl,
             }
           });
 
