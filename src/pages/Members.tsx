@@ -1,13 +1,17 @@
-import { useState } from "react";
-import { Plus, Search, Filter, Users, Grid, List, UserPlus } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { useUsers } from "@/hooks/useUsers";
+import { useAuth } from "@/hooks/useAuth";
+import { MemberProfileForm } from "@/components/forms/MemberProfileForm";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { UserCard } from "@/components/users/UserCard";
+import { UserTable } from "@/components/users/UserTable";
+import { UserManagementDialog } from "@/components/users/UserManagementDialog";
+import { Plus, Search, Filter, Users, Grid, List, UserPlus, Settings, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useUsers } from "@/hooks/useUsers";
-import { UserCard } from "@/components/users/UserCard";
-import { UserTable } from "@/components/users/UserTable";
-import { UserManagementDialog } from "@/components/users/UserManagementDialog";
+import { toast } from "@/hooks/use-toast";
 import type { UserProfile } from "@/hooks/useUsers";
 
 const roleLabels = {
@@ -26,16 +30,31 @@ export default function Members() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [showManagementDialog, setShowManagementDialog] = useState(false);
+  const [showProfileForm, setShowProfileForm] = useState(false);
+  const [showAdminActions, setShowAdminActions] = useState(false);
   
+  const { user } = useAuth();
   const { 
     users, 
     isLoading, 
-    isAdmin, 
+    isAdmin,
+    currentUserRole,
     updateUserRole, 
     updateProfile,
     isUpdatingRole,
     isUpdatingProfile 
   } = useUsers();
+
+  // Check if current user needs to complete profile
+  const currentUserProfile = users.find(u => u.user_id === user?.id);
+  const needsProfileCompletion = currentUserProfile && !currentUserProfile.display_name && !showProfileForm;
+
+  // Show profile form for new members
+  useEffect(() => {
+    if (needsProfileCompletion && !isAdmin) {
+      setShowProfileForm(true);
+    }
+  }, [needsProfileCompletion, isAdmin]);
 
   const filteredUsers = users.filter(user => {
     const matchesSearch = 
@@ -53,6 +72,108 @@ export default function Members() {
     setSelectedUser(user);
     setShowManagementDialog(true);
   };
+
+  const handleProfileSubmit = async (profileData: any) => {
+    if (!user?.id) return;
+    
+    try {
+      // Update profile with comprehensive data
+      await updateProfile({
+        user_id: user.id,
+        display_name: profileData.full_name,
+        department: profileData.department,
+        year: profileData.year_level,
+        bio: `${profileData.why_join_arc}\n\nCareer Goals: ${profileData.career_goals}`,
+        skills: profileData.skills,
+        // Store additional data in bio or create separate fields
+      });
+      
+      setShowProfileForm(false);
+      toast({
+        title: "Profile Completed!",
+        description: "Welcome to Alpha Robotics Club! Your profile has been saved.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save profile. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleAdminActions = {
+    onInviteUser: () => {
+      toast({
+        title: "Invite Feature",
+        description: "User invitation system will be implemented here.",
+      });
+    },
+    onManageUsers: () => setViewMode('table'),
+    onViewReports: () => {
+      toast({
+        title: "Reports",
+        description: "Analytics and reporting dashboard coming soon.",
+      });
+    },
+    onManageProjects: () => {
+      toast({
+        title: "Project Management",
+        description: "Redirecting to project management system.",
+      });
+    },
+    onSystemSettings: () => {
+      toast({
+        title: "System Settings",
+        description: "System configuration panel coming soon.",
+      });
+    },
+    onBackupData: () => {
+      toast({
+        title: "Data Backup",
+        description: "Data backup and export functionality coming soon.",
+      });
+    },
+    onSendAnnouncement: () => {
+      toast({
+        title: "Announcements",
+        description: "Mass communication system coming soon.",
+      });
+    },
+  };
+
+  // Show profile completion form for new members
+  if (showProfileForm && !isAdmin) {
+    return (
+      <MemberProfileForm
+        onSubmit={handleProfileSubmit}
+        onSkip={() => setShowProfileForm(false)}
+        isLoading={isUpdatingProfile}
+      />
+    );
+  }
+
+  // Show admin dashboard for admins
+  if (isAdmin && showAdminActions) {
+    return (
+      <div className="p-6 space-y-6 animate-fade-in">
+        <div className="flex items-center justify-between mb-6">
+          <Button variant="outline" onClick={() => setShowAdminActions(false)}>
+            ← Back to Members
+          </Button>
+        </div>
+        <AdminDashboard
+          userStats={{
+            totalUsers: users.length,
+            activeUsers: users.length, // TODO: Calculate based on activity
+            pendingApprovals: 0, // TODO: Calculate pending applications
+            newThisWeek: 2, // TODO: Calculate from join dates
+          }}
+          {...handleAdminActions}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6 animate-fade-in">
@@ -89,9 +210,21 @@ export default function Members() {
             </Button>
           </div>
           {isAdmin && (
-            <Button className="btn-tech">
-              <UserPlus className="w-4 h-4 mr-2" />
-              Invite Member
+            <>
+              <Button className="btn-tech" onClick={() => setShowAdminActions(true)}>
+                <Settings className="w-4 h-4 mr-2" />
+                Admin Panel
+              </Button>
+              <Button className="btn-cyber">
+                <UserPlus className="w-4 h-4 mr-2" />
+                Invite Member
+              </Button>
+            </>
+          )}
+          {!isAdmin && currentUserProfile && !currentUserProfile.display_name && (
+            <Button className="btn-tech" onClick={() => setShowProfileForm(true)}>
+              <User className="w-4 h-4 mr-2" />
+              Complete Profile
             </Button>
           )}
         </div>
