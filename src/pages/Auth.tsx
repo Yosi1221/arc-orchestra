@@ -152,6 +152,49 @@ const Auth = () => {
     }
   };
 
+  const handleResendConfirmation = async () => {
+    if (!email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address to resend confirmation",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('resend-confirmation', {
+        body: { email }
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data?.alreadyConfirmed) {
+        toast({
+          title: "Already Confirmed",
+          description: "Your email is already confirmed. You can sign in now!",
+        });
+      } else {
+        toast({
+          title: "Email Sent!",
+          description: "We've resent the confirmation email. Please check your inbox.",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to resend confirmation email",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -443,7 +486,18 @@ const Auth = () => {
             {/* Footer */}
             <div className="mt-6 text-center text-xs text-muted-foreground space-y-1">
               <p>By continuing, you agree to ARC's terms and policies</p>
-              <p>Need help? Contact: <span className="text-primary">arc@astu.edu.et</span></p>
+              <p>Need help? Contact: <span className="text-primary">team.alpha492@gmail.com</span></p>
+              <div className="pt-3">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={handleResendConfirmation}
+                  disabled={loading}
+                  className="text-xs"
+                >
+                  Didn't receive confirmation email? Click to resend
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -34,21 +34,49 @@ const handler = async (req: Request): Promise<Response> => {
     
     console.log(`Sending confirmation email to: ${email}, role: ${role}`);
 
-    // Generate magic link for email confirmation
-    const { data, error } = await supabase.auth.admin.generateLink({
-      type: 'signup',
-      email: email,
-      options: {
-        redirectTo: `${Deno.env.get('SUPABASE_URL')?.replace('supabase.co', 'supabase.app')}/auth/v1/verify`
+    // Generate confirmation link based on user status
+    let confirmationUrl;
+    
+    // First check if user already exists
+    const { data: existingUser, error: userError } = await supabase.auth.admin.getUserByEmail(email);
+    
+    if (existingUser && !existingUser.user?.email_confirmed_at) {
+      // User exists but email not confirmed - generate email confirmation link
+      const { data, error } = await supabase.auth.admin.generateLink({
+        type: 'email_change_confirm_status',
+        email: email,
+        options: {
+          redirectTo: `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.supabase.app')}/auth/v1/verify`
+        }
+      });
+      
+      if (error) {
+        console.error('Error generating email confirmation link:', error);
+        // Fallback: create a simple confirmation URL
+        confirmationUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.supabase.app')}/auth/v1/verify?type=signup&email=${encodeURIComponent(email)}`;
+      } else {
+        confirmationUrl = data.properties?.action_link;
       }
-    });
+    } else if (!existingUser) {
+      // New user - generate signup link  
+      const { data, error } = await supabase.auth.admin.generateLink({
+        type: 'signup',
+        email: email,
+        options: {
+          redirectTo: `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.supabase.app')}/auth/v1/verify`
+        }
+      });
 
-    if (error) {
-      console.error('Error generating confirmation link:', error);
-      throw error;
+      if (error) {
+        console.error('Error generating signup link:', error);
+        throw error;
+      }
+      
+      confirmationUrl = data.properties?.action_link;
+    } else {
+      // User exists and already confirmed - create login link
+      confirmationUrl = `${window?.location?.origin || 'https://your-app.com'}/auth?message=already-confirmed`;
     }
-
-    const confirmationUrl = data.properties?.action_link;
 
     const getEmailContent = (role: string, confirmationUrl: string) => {
       if (role === 'admin') {
