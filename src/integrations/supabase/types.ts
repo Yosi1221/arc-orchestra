@@ -31,52 +31,127 @@ export type Database = {
       }
       profiles: {
         Row: {
+          additional_info: string | null
+          available_hours_per_week: string | null
           avatar_url: string | null
           bio: string | null
+          campus: string | null
+          can_attend_competitions: boolean | null
+          can_work_weekends: boolean | null
+          career_goals: string | null
+          city: string | null
+          competition_experience: string | null
           created_at: string | null
+          current_address: string | null
           department: string | null
           display_name: string | null
+          emergency_contact: string | null
+          full_name: string | null
           github_username: string | null
+          gpa: number | null
+          graduation_year: number | null
+          hardware_experience: string | null
           id: string
           join_date: string | null
           linkedin_username: string | null
+          permanent_address: string | null
+          phone_number: string | null
+          preferred_meeting_times: string | null
+          previous_robotics_experience: string | null
           profile_complete: boolean | null
+          programming_experience: string | null
+          project_interests: Json | null
+          region: string | null
           skills: string[] | null
+          special_accommodations: string | null
+          student_id: string | null
           updated_at: string | null
           user_id: string
+          why_join_arc: string | null
           year: string | null
+          year_level: string | null
         }
         Insert: {
+          additional_info?: string | null
+          available_hours_per_week?: string | null
           avatar_url?: string | null
           bio?: string | null
+          campus?: string | null
+          can_attend_competitions?: boolean | null
+          can_work_weekends?: boolean | null
+          career_goals?: string | null
+          city?: string | null
+          competition_experience?: string | null
           created_at?: string | null
+          current_address?: string | null
           department?: string | null
           display_name?: string | null
+          emergency_contact?: string | null
+          full_name?: string | null
           github_username?: string | null
+          gpa?: number | null
+          graduation_year?: number | null
+          hardware_experience?: string | null
           id?: string
           join_date?: string | null
           linkedin_username?: string | null
+          permanent_address?: string | null
+          phone_number?: string | null
+          preferred_meeting_times?: string | null
+          previous_robotics_experience?: string | null
           profile_complete?: boolean | null
+          programming_experience?: string | null
+          project_interests?: Json | null
+          region?: string | null
           skills?: string[] | null
+          special_accommodations?: string | null
+          student_id?: string | null
           updated_at?: string | null
           user_id: string
+          why_join_arc?: string | null
           year?: string | null
+          year_level?: string | null
         }
         Update: {
+          additional_info?: string | null
+          available_hours_per_week?: string | null
           avatar_url?: string | null
           bio?: string | null
+          campus?: string | null
+          can_attend_competitions?: boolean | null
+          can_work_weekends?: boolean | null
+          career_goals?: string | null
+          city?: string | null
+          competition_experience?: string | null
           created_at?: string | null
+          current_address?: string | null
           department?: string | null
           display_name?: string | null
+          emergency_contact?: string | null
+          full_name?: string | null
           github_username?: string | null
+          gpa?: number | null
+          graduation_year?: number | null
+          hardware_experience?: string | null
           id?: string
           join_date?: string | null
           linkedin_username?: string | null
+          permanent_address?: string | null
+          phone_number?: string | null
+          preferred_meeting_times?: string | null
+          previous_robotics_experience?: string | null
           profile_complete?: boolean | null
+          programming_experience?: string | null
+          project_interests?: Json | null
+          region?: string | null
           skills?: string[] | null
+          special_accommodations?: string | null
+          student_id?: string | null
           updated_at?: string | null
           user_id?: string
+          why_join_arc?: string | null
           year?: string | null
+          year_level?: string | null
         }
         Relationships: []
       }
