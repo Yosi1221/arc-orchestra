@@ -16,6 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+import { 
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
@@ -151,21 +158,23 @@ export default function Projects() {
               />
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="btn-cyber">
-                <Filter className="w-4 h-4 mr-2" />
-                Filter
-              </Button>
-              <select 
-                className="px-3 py-2 border border-border rounded-md bg-background text-sm"
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="pending">Pending</option>
-                <option value="planning">Planning</option>
-                <option value="completed">Completed</option>
-              </select>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="planning">Planning</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="blocked">Blocked</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" className="btn-cyber" onClick={() => console.log("Advanced filters coming soon")}>
+              <Filter className="w-4 h-4 mr-2" />
+              More Filters
+            </Button>
             </div>
           </div>
         </CardContent>
@@ -188,15 +197,15 @@ export default function Projects() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => console.log(`Viewing project ${project.id}`)}>
                       <Eye className="w-4 h-4 mr-2" />
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => console.log(`Editing project ${project.id}`)}>
                       <Edit className="w-4 h-4 mr-2" />
                       Edit Project
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive">
+                    <DropdownMenuItem className="text-destructive" onClick={() => console.log(`Deleting project ${project.id}`)}>
                       <Trash2 className="w-4 h-4 mr-2" />
                       Delete
                     </DropdownMenuItem>
@@ -247,7 +256,7 @@ export default function Projects() {
                 </div>
               </div>
 
-              <Button className="w-full btn-cyber" size="sm">
+              <Button className="w-full btn-cyber" size="sm" onClick={() => console.log(`Viewing project: ${project.name}`)}>
                 View Project
               </Button>
             </CardContent>

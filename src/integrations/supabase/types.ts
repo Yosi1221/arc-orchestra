@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          attachments: Json | null
+          author_id: string
+          category: string | null
+          content: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_pinned: boolean | null
+          priority: string | null
+          read_by: Json | null
+          target_audience: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          attachments?: Json | null
+          author_id: string
+          category?: string | null
+          content: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          priority?: string | null
+          read_by?: Json | null
+          target_audience?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: Json | null
+          author_id?: string
+          category?: string | null
+          content?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          priority?: string | null
+          read_by?: Json | null
+          target_audience?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       arc: {
         Row: {
           created_at: string
@@ -205,6 +253,103 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      session_participants: {
+        Row: {
+          attendance_status: string | null
+          id: string
+          joined_at: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          attendance_status?: string | null
+          id?: string
+          joined_at?: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          attendance_status?: string | null
+          id?: string
+          joined_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          created_by: string
+          current_participants: number | null
+          description: string | null
+          duration_hours: number | null
+          id: string
+          location: string | null
+          materials_needed: Json | null
+          max_participants: number | null
+          project_id: string | null
+          requirements: Json | null
+          session_date: string
+          session_type: string | null
+          status: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          current_participants?: number | null
+          description?: string | null
+          duration_hours?: number | null
+          id?: string
+          location?: string | null
+          materials_needed?: Json | null
+          max_participants?: number | null
+          project_id?: string | null
+          requirements?: Json | null
+          session_date: string
+          session_type?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          current_participants?: number | null
+          description?: string | null
+          duration_hours?: number | null
+          id?: string
+          location?: string | null
+          materials_needed?: Json | null
+          max_participants?: number | null
+          project_id?: string | null
+          requirements?: Json | null
+          session_date?: string
+          session_type?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

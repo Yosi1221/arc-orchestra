@@ -121,7 +121,7 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span>Active Projects</span>
-                <Button variant="outline" size="sm">View All</Button>
+                <Button variant="outline" size="sm" onClick={() => navigate("/projects")}>View All</Button>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -211,7 +211,7 @@ export default function Dashboard() {
                   )}
                 </div>
               ))}
-              <Button variant="outline" className="w-full mt-3" size="sm">
+              <Button variant="outline" className="w-full mt-3" size="sm" onClick={() => navigate("/announcements")}>
                 View All Announcements
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>

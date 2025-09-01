@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
 import Members from "./pages/Members";
+import Calendar from "./pages/Calendar";
+import Announcements from "./pages/Announcements";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import CreateProject from "./pages/CreateProject";
@@ -32,8 +34,8 @@ const App = () => (
               <Route path="projects/create" element={<CreateProject />} />
               <Route path="tasks" element={<Tasks />} />
               <Route path="members" element={<Members />} />
-              <Route path="calendar" element={<Dashboard />} />
-              <Route path="announcements" element={<Dashboard />} />
+              <Route path="calendar" element={<Calendar />} />
+              <Route path="announcements" element={<Announcements />} />
               <Route path="profile/setup" element={<ProfileSetup />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

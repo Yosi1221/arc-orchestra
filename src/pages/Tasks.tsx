@@ -118,7 +118,7 @@ export default function Tasks() {
               List
             </button>
           </div>
-          <Button className="btn-tech">
+          <Button className="btn-tech" onClick={() => console.log("Create new task functionality coming soon")}>
             <Plus className="w-4 h-4 mr-2" />
             New Task
           </Button>
@@ -138,7 +138,7 @@ export default function Tasks() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="sm" className="btn-cyber">
+            <Button variant="outline" size="sm" className="btn-cyber" onClick={() => console.log("Filter functionality coming soon")}>
               <Filter className="w-4 h-4 mr-2" />
               Filter
             </Button>
