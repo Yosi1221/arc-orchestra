@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface ProjectData {
   name: string;
@@ -17,16 +19,43 @@ interface ProjectData {
 
 export default function CreateProject() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleCreateProject = async (projectData: ProjectData) => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to create a project",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     try {
-      // Here you would typically save to database
-      // For now, we'll simulate the process
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
+      const { data, error } = await supabase
+        .from("projects")
+        .insert({
+          name: projectData.name,
+          description: projectData.description,
+          category: projectData.category,
+          priority: projectData.priority,
+          deadline: projectData.deadline || null,
+          budget: projectData.budget,
+          estimated_members: projectData.estimatedMembers,
+          goals: projectData.goals,
+          requirements: projectData.requirements,
+          created_by: user.id,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        throw error;
+      }
+
       toast({
         title: "Project Created!",
         description: `${projectData.name} has been successfully created and is ready for team members.`,
@@ -34,10 +63,11 @@ export default function CreateProject() {
       
       // Navigate back to projects page
       navigate("/projects");
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Error creating project:", error);
       toast({
         title: "Error",
-        description: "Failed to create project. Please try again.",
+        description: error.message || "Failed to create project. Please try again.",
         variant: "destructive",
       });
     } finally {

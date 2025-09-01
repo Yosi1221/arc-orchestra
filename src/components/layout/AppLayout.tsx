@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { 
   Bot, 
   Calendar, 
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useProfile } from "@/hooks/useProfile";
 
 const navigationItems = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -32,8 +33,21 @@ const navigationItems = [
 export function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
   const { signOut, user } = useAuth();
   const { toast } = useToast();
+  const { profile, isProfileComplete, loading } = useProfile();
+
+  // Check if user needs to complete profile
+  useEffect(() => {
+    if (!loading && user && !isProfileComplete() && location.pathname !== '/profile/setup') {
+      // Only redirect members (not admins) to profile setup
+      const userRole = user.user_metadata?.role;
+      if (userRole === 'member') {
+        navigate('/profile/setup');
+      }
+    }
+  }, [user, profile, loading, isProfileComplete, location.pathname, navigate]);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 

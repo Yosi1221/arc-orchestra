@@ -13,6 +13,7 @@ import Members from "./pages/Members";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import CreateProject from "./pages/CreateProject";
+import ProfileSetup from "./pages/ProfileSetup";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
               <Route path="members" element={<Members />} />
               <Route path="calendar" element={<Dashboard />} />
               <Route path="announcements" element={<Dashboard />} />
+              <Route path="profile/setup" element={<ProfileSetup />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
