@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import * as React from 'react';
+const { useState, useEffect } = React;
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -21,8 +22,22 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [selectedRole, setSelectedRole] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Generate simple math captcha
+  const generateCaptcha = () => {
+    const num1 = Math.floor(Math.random() * 10) + 1;
+    const num2 = Math.floor(Math.random() * 10) + 1;
+    const answer = num1 + num2;
+    setCaptchaAnswer(answer.toString());
+    return { num1, num2, answer };
+  };
+
+  const [captcha, setCaptcha] = useState(() => generateCaptcha());
 
   useEffect(() => {
     // Check if user is already logged in
@@ -69,6 +84,24 @@ const Auth = () => {
       toast({
         title: "Error",
         description: "Please select your role",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (captchaInput !== captchaAnswer) {
+      toast({
+        title: "Error",
+        description: "Please solve the captcha correctly",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!acceptTerms) {
+      toast({
+        title: "Error",
+        description: "Please accept the terms and conditions",
         variant: "destructive",
       });
       return;
@@ -140,6 +173,9 @@ const Auth = () => {
         setConfirmPassword("");
         setFullName("");
         setSelectedRole("");
+        setCaptchaInput("");
+        setAcceptTerms(false);
+        setCaptcha(generateCaptcha());
       }
     } catch (error: any) {
       toast({
@@ -473,6 +509,79 @@ const Auth = () => {
                         required
                       />
                     </div>
+                  </div>
+
+                  {/* Captcha */}
+                  <div className="space-y-2">
+                    <Label htmlFor="captcha">Security Check</Label>
+                    <div className="flex items-center space-x-3">
+                      <div className="flex-1">
+                        <div className="p-3 bg-muted rounded-lg text-center font-mono text-lg">
+                          {captcha.num1} + {captcha.num2} = ?
+                        </div>
+                      </div>
+                      <div className="w-20">
+                        <Input
+                          id="captcha"
+                          type="number"
+                          placeholder="Answer"
+                          value={captchaInput}
+                          onChange={(e) => setCaptchaInput(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setCaptcha(generateCaptcha());
+                          setCaptchaInput('');
+                        }}
+                      >
+                        New
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Terms and Conditions */}
+                  <div className="flex items-start space-x-2 pt-2">
+                    <input
+                      type="checkbox"
+                      id="terms"
+                      checked={acceptTerms}
+                      onChange={(e) => setAcceptTerms(e.target.checked)}
+                      className="mt-1"
+                      required
+                    />
+                    <Label htmlFor="terms" className="text-sm leading-relaxed">
+                      I agree to the{' '}
+                      <button
+                        type="button"
+                        className="text-primary hover:underline"
+                        onClick={() => {
+                          toast({
+                            title: "Terms and Conditions",
+                            description: "By creating an account, you agree to follow club rules, respect other members, participate actively in projects, and maintain confidentiality of club activities and projects.",
+                          });
+                        }}
+                      >
+                        Terms and Conditions
+                      </button>{' '}
+                      and{' '}
+                      <button
+                        type="button"
+                        className="text-primary hover:underline"
+                        onClick={() => {
+                          toast({
+                            title: "Privacy Policy",
+                            description: "We collect and protect your personal information in accordance with university policies. Your data is used only for club management and activities.",
+                          });
+                        }}
+                      >
+                        Privacy Policy
+                      </button>
+                    </Label>
                   </div>
 
                   <Button type="submit" className="w-full btn-tech" disabled={loading}>
