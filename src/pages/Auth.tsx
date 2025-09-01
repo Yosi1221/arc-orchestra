@@ -6,13 +6,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Bot } from 'lucide-react';
+import { 
+  Loader2, Bot, Shield, Users, GraduationCap,
+  Mail, Lock, Eye, EyeOff, User
+} from 'lucide-react';
 
 const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [selectedRole, setSelectedRole] = useState<string>('');
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -29,43 +37,109 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!email || !password || !fullName) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: "Error", 
+        description: "Passwords do not match",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      toast({
+        title: "Error",
+        description: "Password must be at least 6 characters",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedRole) {
+      toast({
+        title: "Error",
+        description: "Please select your role",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
 
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl
-      }
-    });
+    try {
+      const redirectUrl = `${window.location.origin}/`;
+      
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            display_name: fullName,
+            role: selectedRole,
+          }
+        }
+      });
 
-    if (error) {
-      if (error.message.includes('already registered')) {
-        toast({
-          title: "Account exists",
-          description: "This email is already registered. Please sign in instead.",
-          variant: "destructive",
-        });
+      if (error) {
+        if (error.message.includes('User already registered')) {
+          toast({
+            title: "Account exists",
+            description: "An account with this email already exists. Please login instead.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Sign up failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
       } else {
         toast({
-          title: "Sign up failed",
-          description: error.message,
-          variant: "destructive",
+          title: "Success!",
+          description: "Account created successfully. Please check your email to verify your account.",
         });
+        // Reset form
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setFullName("");
+        setSelectedRole("");
       }
-    } else {
+    } catch (error: any) {
       toast({
-        title: "Check your email",
-        description: "We've sent you a confirmation link to complete your registration.",
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
       });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!email || !password) {
+      toast({
+        title: "Error",
+        description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -99,18 +173,22 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
+      <div className="w-full max-w-md space-y-6">
+        {/* Header */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-              <Bot className="h-8 w-8 text-primary" />
+              <GraduationCap className="h-8 w-8 text-primary" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            ARC Team Management
+          <h1 className="text-3xl font-bold tracking-tight text-gradient">
+            ARC Portal
           </h1>
           <p className="text-muted-foreground mt-2">
-            Alpha Robotics Club Portal
+            Alpha Robotics Club
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Adama Science and Technology University
           </p>
         </div>
 
@@ -118,79 +196,231 @@ const Auth = () => {
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">Welcome</CardTitle>
             <CardDescription className="text-center">
-              Sign in to your account or create a new one
+              Choose your path to join the robotics revolution
             </CardDescription>
           </CardHeader>
+          
           <CardContent>
             <Tabs defaultValue="signin" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="signin">Sign In</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="signin" className="flex items-center space-x-2">
+                  <span>Sign In</span>
+                </TabsTrigger>
+                <TabsTrigger value="signup" className="flex items-center space-x-2">
+                  <span>Sign Up</span>
+                </TabsTrigger>
               </TabsList>
-              
+
+              {/* Sign In Tab */}
               <TabsContent value="signin" className="space-y-4 mt-6">
+                <div className="text-center mb-4">
+                  <h3 className="text-lg font-semibold">Welcome Back</h3>
+                  <p className="text-sm text-muted-foreground">Sign in to your ARC account</p>
+                </div>
+
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="signin-email">Email</Label>
-                    <Input
-                      id="signin-email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signin-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
                   </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Password</Label>
-                    <Input
-                      id="signin-password"
-                      type="password"
-                      placeholder="Your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signin-password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pl-10 pr-10"
+                        required
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 h-auto p-1"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </Button>
+                    </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+
+                  <Button type="submit" className="w-full btn-tech" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign In
                   </Button>
                 </form>
               </TabsContent>
-              
+
+              {/* Sign Up Tab */}
               <TabsContent value="signup" className="space-y-4 mt-6">
+                <div className="text-center mb-4">
+                  <h3 className="text-lg font-semibold">Join ARC</h3>
+                  <p className="text-sm text-muted-foreground">Create your account to get started</p>
+                </div>
+
                 <form onSubmit={handleSignUp} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+                  {/* Role Selection */}
+                  <div className="space-y-3">
+                    <Label>Choose your role</Label>
+                    <div className="grid grid-cols-1 gap-3">
+                      <div 
+                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                          selectedRole === 'admin' 
+                            ? 'border-red-500 bg-red-50 dark:bg-red-950/20 ring-2 ring-red-500/20' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                        onClick={() => setSelectedRole('admin')}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Shield className="w-6 h-6 text-red-600" />
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-medium">Administrator</h4>
+                              <Badge className="bg-gradient-to-r from-red-600 to-pink-500 text-white text-xs">
+                                Admin
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Full access to manage club operations, members, and projects
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div 
+                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                          selectedRole === 'member' 
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 ring-2 ring-blue-500/20' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                        onClick={() => setSelectedRole('member')}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Users className="w-6 h-6 text-blue-600" />
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-medium">Member</h4>
+                              <Badge className="bg-gradient-to-r from-blue-600 to-indigo-500 text-white text-xs">
+                                Student
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Participate in projects, competitions, and club activities
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    {selectedRole && (
+                      <p className="text-xs text-muted-foreground">
+                        Selected: <span className="font-medium">{selectedRole === 'admin' ? 'Administrator' : 'Member'}</span>
+                      </p>
+                    )}
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name">Full Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signup-name"
+                        type="text"
+                        placeholder="Enter your full name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signup-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
-                    <Input
-                      id="signup-password"
-                      type="password"
-                      placeholder="Create a password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      minLength={6}
-                    />
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signup-password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Create a password (min 6 characters)"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pl-10 pr-10"
+                        required
+                        minLength={6}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 h-auto p-1"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </Button>
+                    </div>
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-confirm">Confirm Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input
+                        id="signup-confirm"
+                        type="password"
+                        placeholder="Confirm your password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <Button type="submit" className="w-full btn-tech" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Create Account
                   </Button>
                 </form>
               </TabsContent>
             </Tabs>
+
+            {/* Footer */}
+            <div className="mt-6 text-center text-xs text-muted-foreground space-y-1">
+              <p>By continuing, you agree to ARC's terms and policies</p>
+              <p>Need help? Contact: <span className="text-primary">arc@astu.edu.et</span></p>
+            </div>
           </CardContent>
         </Card>
       </div>
