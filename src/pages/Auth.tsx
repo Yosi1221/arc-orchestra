@@ -79,7 +79,7 @@ const Auth = () => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -105,11 +105,36 @@ const Auth = () => {
             variant: "destructive",
           });
         }
-      } else {
-        toast({
-          title: "Success!",
-          description: "Account created successfully. Please check your email to verify your account.",
-        });
+      } else if (data.user && !data.user.email_confirmed_at) {
+        // Send custom welcome email
+        try {
+          const confirmUrl = `${window.location.origin}/auth/confirm?token=${data.user.id}`;
+          
+          const { data: emailData, error: emailError } = await supabase.functions.invoke('send-welcome-email', {
+            body: {
+              name: fullName,
+              email: email,
+              role: selectedRole,
+              confirmUrl: confirmUrl,
+            }
+          });
+
+          if (emailError) {
+            console.error('Email sending error:', emailError);
+          }
+          
+          toast({
+            title: "Account Created!",
+            description: `Welcome to ARC! We've sent a confirmation email to ${email}. Please check your inbox to activate your account.`,
+          });
+        } catch (emailError) {
+          console.error('Failed to send welcome email:', emailError);
+          toast({
+            title: "Account Created!",
+            description: `Your account has been created successfully. Please check your email for confirmation instructions.`,
+          });
+        }
+        
         // Reset form
         setEmail("");
         setPassword("");
