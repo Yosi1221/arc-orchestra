@@ -40,6 +40,7 @@ export type Database = {
           id: string
           join_date: string | null
           linkedin_username: string | null
+          profile_complete: boolean | null
           skills: string[] | null
           updated_at: string | null
           user_id: string
@@ -55,6 +56,7 @@ export type Database = {
           id?: string
           join_date?: string | null
           linkedin_username?: string | null
+          profile_complete?: boolean | null
           skills?: string[] | null
           updated_at?: string | null
           user_id: string
@@ -70,10 +72,62 @@ export type Database = {
           id?: string
           join_date?: string | null
           linkedin_username?: string | null
+          profile_complete?: boolean | null
           skills?: string[] | null
           updated_at?: string | null
           user_id?: string
           year?: string | null
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          budget: string | null
+          category: string
+          created_at: string
+          created_by: string
+          deadline: string | null
+          description: string
+          estimated_members: number | null
+          goals: Json | null
+          id: string
+          name: string
+          priority: string
+          requirements: Json | null
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          budget?: string | null
+          category: string
+          created_at?: string
+          created_by: string
+          deadline?: string | null
+          description: string
+          estimated_members?: number | null
+          goals?: Json | null
+          id?: string
+          name: string
+          priority?: string
+          requirements?: Json | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          budget?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          description?: string
+          estimated_members?: number | null
+          goals?: Json | null
+          id?: string
+          name?: string
+          priority?: string
+          requirements?: Json | null
+          status?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
