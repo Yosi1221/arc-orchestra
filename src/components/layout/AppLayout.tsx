@@ -11,10 +11,14 @@ import {
   Users,
   Menu,
   X,
-  Zap
+  Zap,
+  LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 const navigationItems = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -28,11 +32,30 @@ const navigationItems = [
 export function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const location = useLocation();
+  const { signOut, user } = useAuth();
+  const { toast } = useToast();
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Signed out",
+        description: "You've been signed out successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to sign out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <ProtectedRoute>
+      <div className="flex min-h-screen w-full bg-background">
       {/* Sidebar */}
       <aside className={cn(
         "flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-300",
@@ -98,12 +121,25 @@ export function AppLayout() {
               <Settings className="w-5 h-5 mr-3" />
               Settings
             </Button>
+            <Button
+              variant="ghost"
+              onClick={handleSignOut}
+              className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent mt-2"
+            >
+              <LogOut className="w-5 h-5 mr-3" />
+              Sign Out
+            </Button>
             <div className="mt-3 p-3 bg-sidebar-accent/50 rounded-lg">
               <div className="flex items-center space-x-2">
                 <Zap className="w-4 h-4 text-secondary" />
                 <span className="text-sm font-medium text-sidebar-foreground">System Status</span>
               </div>
               <p className="text-xs text-sidebar-foreground/70 mt-1">All systems operational</p>
+              {user?.email && (
+                <p className="text-xs text-sidebar-foreground/70 mt-1">
+                  Signed in as {user.email}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -116,5 +152,6 @@ export function AppLayout() {
         </div>
       </main>
     </div>
+    </ProtectedRoute>
   );
 }
