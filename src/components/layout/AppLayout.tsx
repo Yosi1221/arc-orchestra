@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import * as React from "react";
+const { useState, useEffect } = React;
 import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { 
   Bot, 
@@ -12,7 +13,9 @@ import {
   Menu,
   X,
   Zap,
-  LogOut
+  LogOut,
+  Shield,
+  Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -22,12 +25,12 @@ import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/useProfile";
 
 const navigationItems = [
-  { name: "Dashboard", href: "/", icon: Home },
-  { name: "Projects", href: "/projects", icon: FolderOpen },
-  { name: "Tasks", href: "/tasks", icon: ListTodo },
-  { name: "Members", href: "/members", icon: Users },
-  { name: "Calendar", href: "/calendar", icon: Calendar },
-  { name: "Announcements", href: "/announcements", icon: MessageSquare },
+  { name: "DASHBOARD", href: "/", icon: Home },
+  { name: "PROJECTS", href: "/projects", icon: FolderOpen },
+  { name: "TASKS", href: "/tasks", icon: ListTodo },
+  { name: "MEMBERS", href: "/members", icon: Users },
+  { name: "CALENDAR", href: "/calendar", icon: Calendar },
+  { name: "ANNOUNCEMENTS", href: "/announcements", icon: MessageSquare },
 ];
 
 export function AppLayout() {
@@ -55,13 +58,13 @@ export function AppLayout() {
     try {
       await signOut();
       toast({
-        title: "Signed out",
-        description: "You've been signed out successfully.",
+        title: "CONNECTION TERMINATED",
+        description: "System logout successful.",
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to sign out. Please try again.",
+        title: "ERROR",
+        description: "Failed to terminate connection. Please try again.",
         variant: "destructive",
       });
     }
@@ -69,104 +72,122 @@ export function AppLayout() {
 
   return (
     <ProtectedRoute>
-      <div className="flex min-h-screen w-full bg-background">
-      {/* Sidebar */}
-      <aside className={cn(
-        "flex flex-col bg-sidebar border-r border-sidebar-border transition-all duration-300",
-        isSidebarOpen ? "w-64" : "w-16"
-      )}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-sidebar-border">
-          {isSidebarOpen && (
-            <div className="flex items-center space-x-2">
-              <div className="flex items-center justify-center w-8 h-8 bg-gradient-primary rounded-lg animate-glow-pulse">
-                <Bot className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-gradient">ARC</h1>
-                <p className="text-xs text-sidebar-foreground/70">Alpha Robotics Club</p>
-              </div>
-            </div>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className="text-sidebar-foreground hover:bg-sidebar-accent"
-          >
-            {isSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </Button>
-        </div>
+      <div className="min-h-screen bg-gradient-hero relative overflow-hidden">
+        {/* Cyber Grid Background */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,243,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,243,255,0.05)_1px,transparent_1px)] bg-[size:100px_100px] opacity-30"></div>
+        
+        {/* Circuit Pattern Overlay */}
+        <div className="absolute inset-0 bg-gradient-subtle opacity-50"></div>
 
-        {/* Navigation */}
-        <nav className="flex-1 p-2">
-          <ul className="space-y-1">
-            {navigationItems.map((item) => {
-              const isActive = location.pathname === item.href;
-              return (
-                <li key={item.name}>
-                  <NavLink
-                    to={item.href}
-                    className={cn(
-                      "flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200",
-                      isActive
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                    )}
-                  >
-                    <item.icon className={cn("w-5 h-5", isActive && "animate-glow-pulse")} />
+        <div className="flex h-screen relative z-10">
+          {/* Sidebar */}
+          <div className={`${isSidebarOpen ? 'w-64' : 'w-16'} transition-cyber bg-gradient-to-b from-sidebar via-sidebar to-sidebar/90 border-r border-sidebar-border backdrop-blur-xl relative`}>
+            {/* Neon Accent Line */}
+            <div className="absolute inset-y-0 right-0 w-0.5 bg-gradient-to-b from-primary via-accent to-secondary animate-glow-pulse"></div>
+            
+            <div className="flex flex-col h-full">
+              {/* Header */}
+              <div className="p-4 border-b border-sidebar-border/50">
+                <div className="flex items-center justify-between">
+                  <div className={`flex items-center space-x-3 ${!isSidebarOpen && 'justify-center'}`}>
+                    <div className="p-2 rounded-lg bg-gradient-primary border border-primary/20 shadow-cyan">
+                      <Bot className="h-6 w-6 text-primary-foreground animate-glow-pulse" />
+                    </div>
                     {isSidebarOpen && (
-                      <span className="font-medium">{item.name}</span>
+                      <div>
+                        <h1 className="text-lg font-orbitron font-bold text-cyber-primary">ARC</h1>
+                        <p className="text-xs text-sidebar-foreground/70 font-jetbrains">&gt; ROBOTICS</p>
+                      </div>
                     )}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* Footer */}
-        {isSidebarOpen && (
-          <div className="p-4 border-t border-sidebar-border">
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent"
-              onClick={() => navigate('/settings')}
-            >
-              <Settings className="w-5 h-5 mr-3" />
-              Settings
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={handleSignOut}
-              className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent mt-2"
-            >
-              <LogOut className="w-5 h-5 mr-3" />
-              Sign Out
-            </Button>
-            <div className="mt-3 p-3 bg-sidebar-accent/50 rounded-lg">
-              <div className="flex items-center space-x-2">
-                <Zap className="w-4 h-4 text-secondary" />
-                <span className="text-sm font-medium text-sidebar-foreground">System Status</span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                    className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-primary transition-cyber"
+                  >
+                    {isSidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
-              <p className="text-xs text-sidebar-foreground/70 mt-1">All systems operational</p>
-              {user?.email && (
-                <p className="text-xs text-sidebar-foreground/70 mt-1">
-                  Signed in as {user.email}
-                </p>
-              )}
+
+              {/* Navigation */}
+              <div className="flex-1 p-4 space-y-2">
+                {navigationItems.map((item) => {
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <Button
+                      key={item.name}
+                      variant="ghost"
+                      className={`w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-primary transition-cyber relative group ${
+                        isActive 
+                          ? 'bg-gradient-to-r from-primary/20 to-accent/10 text-primary border-l-2 border-primary shadow-cyan' 
+                          : ''
+                      }`}
+                      onClick={() => navigate(item.href)}
+                    >
+                      <item.icon className="w-5 h-5 mr-3 group-hover:animate-glow-pulse" />
+                      {isSidebarOpen && <span className="font-rajdhani font-semibold">{item.name}</span>}
+                    </Button>
+                  );
+                })}
+              </div>
+
+              {/* Footer */}
+              <div className="p-4 border-t border-sidebar-border/50 space-y-2">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-accent transition-cyber"
+                  onClick={() => navigate('/settings')}
+                >
+                  <Settings className="w-5 h-5 mr-3" />
+                  {isSidebarOpen && <span className="font-rajdhani font-semibold">SETTINGS</span>}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={handleSignOut}
+                  className="w-full justify-start text-sidebar-foreground hover:bg-destructive/20 hover:text-destructive transition-cyber"
+                >
+                  <LogOut className="w-5 h-5 mr-3" />
+                  {isSidebarOpen && <span className="font-rajdhani font-semibold">DISCONNECT</span>}
+                </Button>
+                
+                {isSidebarOpen && (
+                  <div className="mt-3 p-3 bg-sidebar-accent/30 border border-primary/20 rounded-lg backdrop-blur-sm">
+                    <div className="flex items-center space-x-2">
+                      <Activity className="w-4 h-4 text-secondary animate-glow-pulse" />
+                      <span className="text-sm font-orbitron font-semibold text-cyber-primary">SYSTEM STATUS</span>
+                    </div>
+                    <p className="text-xs text-sidebar-foreground/70 mt-1 font-jetbrains">
+                      &gt; All systems operational
+                    </p>
+                    {user?.email && (
+                      <div className="mt-2 flex items-center space-x-2">
+                        <Shield className="w-3 h-3 text-accent" />
+                        <p className="text-xs text-sidebar-foreground/70 font-jetbrains">
+                          {user.email}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        )}
-      </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-hidden">
-        <div className="h-full overflow-y-auto">
-          <Outlet />
+          {/* Main Content */}
+          <div className="flex-1 overflow-auto">
+            <div className="relative min-h-full bg-gradient-subtle backdrop-blur-sm">
+              {/* Content overlay with subtle pattern */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,243,255,0.03)_0%,transparent_70%)] pointer-events-none"></div>
+              
+              <div className="relative z-10 p-6">
+                <Outlet />
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
     </ProtectedRoute>
   );
 }

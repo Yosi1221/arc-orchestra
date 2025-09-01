@@ -275,50 +275,66 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Cyber Grid Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,243,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,243,255,0.1)_1px,transparent_1px)] bg-[size:50px_50px] animate-cyber-scan opacity-20"></div>
+      
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-primary rounded-full animate-glow-pulse"></div>
+        <div className="absolute top-3/4 right-1/4 w-1 h-1 bg-accent rounded-full animate-neon-flicker"></div>
+        <div className="absolute top-1/2 right-1/3 w-1.5 h-1.5 bg-secondary rounded-full animate-matrix-rain"></div>
+      </div>
+
+      <div className="w-full max-w-md space-y-6 relative z-10">
         {/* Header */}
         <div className="text-center">
-          <div className="flex justify-center mb-4">
-            <div className="p-3 rounded-full bg-primary/10 border border-primary/20">
-              <GraduationCap className="h-8 w-8 text-primary" />
+          <div className="flex justify-center mb-6">
+            <div className="p-4 rounded-full bg-gradient-primary border-2 border-primary/30 shadow-neon animate-glow-pulse">
+              <GraduationCap className="h-10 w-10 text-primary-foreground" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-gradient">
-            ARC Portal
+          <h1 className="text-4xl font-orbitron font-bold text-cyber-primary mb-2 animate-neon-flicker">
+            ARC PORTAL
           </h1>
-          <p className="text-muted-foreground mt-2">
-            Alpha Robotics Club
+          <p className="text-cyber-accent font-rajdhani font-medium text-lg">
+            ALPHA ROBOTICS CLUB
           </p>
-          <p className="text-xs text-muted-foreground">
-            Adama Science and Technology University
+          <p className="text-muted-foreground font-jetbrains text-sm mt-2">
+            &gt; ADAMA SCIENCE & TECHNOLOGY UNIVERSITY
           </p>
         </div>
 
-        <Card className="border-border/50 shadow-2xl backdrop-blur-sm bg-card/80">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Welcome</CardTitle>
-            <CardDescription className="text-center">
-              Choose your path to join the robotics revolution
+        <Card className="card-cyber border-primary/20 shadow-neon backdrop-blur-xl">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-2xl text-center font-orbitron text-cyber-primary">
+              SYSTEM ACCESS
+            </CardTitle>
+            <CardDescription className="text-center font-rajdhani text-muted-foreground">
+              &gt; Initialize connection to the robotics network
             </CardDescription>
           </CardHeader>
           
           <CardContent>
             <Tabs defaultValue="signin" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="signin" className="flex items-center space-x-2">
-                  <span>Sign In</span>
+              <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted/50 border border-primary/20">
+                <TabsTrigger value="signin" className="font-orbitron text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                  SIGN IN
                 </TabsTrigger>
-                <TabsTrigger value="signup" className="flex items-center space-x-2">
-                  <span>Sign Up</span>
+                <TabsTrigger value="signup" className="font-orbitron text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                  REGISTER
                 </TabsTrigger>
               </TabsList>
 
               {/* Sign In Tab */}
               <TabsContent value="signin" className="space-y-4 mt-6">
-                <div className="text-center mb-4">
-                  <h3 className="text-lg font-semibold">Welcome Back</h3>
-                  <p className="text-sm text-muted-foreground">Sign in to your ARC account</p>
+                <div className="text-center mb-6">
+                  <h3 className="text-lg font-orbitron font-bold text-cyber-primary">
+                    ACCESS GRANTED
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-jetbrains">
+                    &gt; Authenticate your credentials
+                  </p>
                 </div>
 
                 <form onSubmit={handleSignIn} className="space-y-4">
@@ -363,76 +379,80 @@ const Auth = () => {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full btn-tech" disabled={loading}>
+                  <Button type="submit" className="w-full btn-cyber" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Sign In
+                    INITIATE CONNECTION
                   </Button>
                 </form>
               </TabsContent>
 
               {/* Sign Up Tab */}
               <TabsContent value="signup" className="space-y-4 mt-6">
-                <div className="text-center mb-4">
-                  <h3 className="text-lg font-semibold">Join ARC</h3>
-                  <p className="text-sm text-muted-foreground">Create your account to get started</p>
+                <div className="text-center mb-6">
+                  <h3 className="text-lg font-orbitron font-bold text-cyber-accent">
+                    JOIN THE NETWORK
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-jetbrains">
+                    &gt; Register new user profile
+                  </p>
                 </div>
 
                 <form onSubmit={handleSignUp} className="space-y-4">
                   {/* Role Selection */}
                   <div className="space-y-3">
-                    <Label>Choose your role</Label>
+                    <Label className="font-orbitron font-semibold text-primary">SELECT ACCESS LEVEL</Label>
                     <div className="grid grid-cols-1 gap-3">
                       <div 
-                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-cyber card-cyber ${
                           selectedRole === 'admin' 
-                            ? 'border-red-500 bg-red-50 dark:bg-red-950/20 ring-2 ring-red-500/20' 
-                            : 'border-border hover:border-primary/50'
+                            ? 'border-accent bg-accent/10 shadow-purple' 
+                            : 'border-border/30 hover:border-accent/50'
                         }`}
                         onClick={() => setSelectedRole('admin')}
                       >
                         <div className="flex items-center space-x-3">
-                          <Shield className="w-6 h-6 text-red-600" />
+                          <Shield className="w-6 h-6 text-accent animate-glow-pulse" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2">
-                              <h4 className="font-medium">Administrator</h4>
-                              <Badge className="bg-gradient-to-r from-red-600 to-pink-500 text-white text-xs">
-                                Admin
+                              <h4 className="font-orbitron font-bold text-cyber-accent">ADMINISTRATOR</h4>
+                              <Badge className="bg-gradient-accent text-accent-foreground text-xs font-jetbrains">
+                                ROOT
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              Full access to manage club operations, members, and projects
+                            <p className="text-sm text-muted-foreground mt-1 font-rajdhani">
+                              Full system access - manage operations, members, and projects
                             </p>
                           </div>
                         </div>
                       </div>
 
                       <div 
-                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-cyber card-cyber ${
                           selectedRole === 'member' 
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 ring-2 ring-blue-500/20' 
-                            : 'border-border hover:border-primary/50'
+                            ? 'border-primary bg-primary/10 shadow-cyan' 
+                            : 'border-border/30 hover:border-primary/50'
                         }`}
                         onClick={() => setSelectedRole('member')}
                       >
                         <div className="flex items-center space-x-3">
-                          <Users className="w-6 h-6 text-blue-600" />
+                          <Users className="w-6 h-6 text-primary animate-glow-pulse" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2">
-                              <h4 className="font-medium">Member</h4>
-                              <Badge className="bg-gradient-to-r from-blue-600 to-indigo-500 text-white text-xs">
-                                Student
+                              <h4 className="font-orbitron font-bold text-cyber-primary">MEMBER</h4>
+                              <Badge className="bg-gradient-primary text-primary-foreground text-xs font-jetbrains">
+                                USER
                               </Badge>
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              Participate in projects, competitions, and club activities
+                            <p className="text-sm text-muted-foreground mt-1 font-rajdhani">
+                              Standard access - participate in projects and activities
                             </p>
                           </div>
                         </div>
                       </div>
                     </div>
                     {selectedRole && (
-                      <p className="text-xs text-muted-foreground">
-                        Selected: <span className="font-medium">{selectedRole === 'admin' ? 'Administrator' : 'Member'}</span>
+                      <p className="text-xs text-muted-foreground font-jetbrains">
+                        &gt; Selected: <span className="font-orbitron text-primary">{selectedRole === 'admin' ? 'ADMINISTRATOR' : 'MEMBER'}</span>
                       </p>
                     )}
                   </div>
@@ -513,20 +533,25 @@ const Auth = () => {
 
                   {/* Captcha */}
                   <div className="space-y-2">
-                    <Label htmlFor="captcha">Security Check</Label>
+                    <Label htmlFor="captcha" className="font-orbitron font-semibold text-primary">SECURITY VERIFICATION</Label>
                     <div className="flex items-center space-x-3">
                       <div className="flex-1">
-                        <div className="p-3 bg-muted rounded-lg text-center font-mono text-lg">
-                          {captcha.num1} + {captcha.num2} = ?
+                        <div className="p-4 bg-card/50 border border-primary/30 rounded-lg text-center font-jetbrains text-lg backdrop-blur-sm">
+                          <span className="text-cyber-primary">{captcha.num1}</span>
+                          <span className="text-muted-foreground mx-2">+</span>
+                          <span className="text-cyber-primary">{captcha.num2}</span>
+                          <span className="text-muted-foreground mx-2">=</span>
+                          <span className="text-accent">?</span>
                         </div>
                       </div>
                       <div className="w-20">
                         <Input
                           id="captcha"
                           type="number"
-                          placeholder="Answer"
+                          placeholder="?"
                           value={captchaInput}
                           onChange={(e) => setCaptchaInput(e.target.value)}
+                          className="text-center font-jetbrains border-primary/30 focus:border-primary"
                           required
                         />
                       </div>
@@ -534,59 +559,60 @@ const Auth = () => {
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="btn-neon text-xs"
                         onClick={() => {
                           setCaptcha(generateCaptcha());
                           setCaptchaInput('');
                         }}
                       >
-                        New
+                        NEW
                       </Button>
                     </div>
                   </div>
 
                   {/* Terms and Conditions */}
-                  <div className="flex items-start space-x-2 pt-2">
+                  <div className="flex items-start space-x-3 pt-2 p-4 border border-primary/20 rounded-lg bg-card/30">
                     <input
                       type="checkbox"
                       id="terms"
                       checked={acceptTerms}
                       onChange={(e) => setAcceptTerms(e.target.checked)}
-                      className="mt-1"
+                      className="mt-1 accent-primary"
                       required
                     />
-                    <Label htmlFor="terms" className="text-sm leading-relaxed">
+                    <Label htmlFor="terms" className="text-sm leading-relaxed font-rajdhani">
                       I agree to the{' '}
                       <button
                         type="button"
-                        className="text-primary hover:underline"
+                        className="text-primary hover:text-primary-glow hover:underline font-orbitron font-semibold transition-glow"
                         onClick={() => {
                           toast({
-                            title: "Terms and Conditions",
-                            description: "By creating an account, you agree to follow club rules, respect other members, participate actively in projects, and maintain confidentiality of club activities and projects.",
+                            title: "TERMS & CONDITIONS",
+                            description: "By creating an account, you agree to follow club protocols, respect members, participate in projects, and maintain confidentiality of all robotics operations.",
                           });
                         }}
                       >
-                        Terms and Conditions
+                        TERMS & CONDITIONS
                       </button>{' '}
                       and{' '}
                       <button
                         type="button"
-                        className="text-primary hover:underline"
+                        className="text-accent hover:text-accent/80 hover:underline font-orbitron font-semibold transition-glow"
                         onClick={() => {
                           toast({
-                            title: "Privacy Policy",
-                            description: "We collect and protect your personal information in accordance with university policies. Your data is used only for club management and activities.",
+                            title: "PRIVACY PROTOCOL",
+                            description: "Your data is encrypted and secured according to university protocols. Information used solely for robotics operations and club management.",
                           });
                         }}
                       >
-                        Privacy Policy
+                        PRIVACY PROTOCOL
                       </button>
                     </Label>
                   </div>
 
-                  <Button type="submit" className="w-full btn-tech" disabled={loading}>
+                  <Button type="submit" className="w-full btn-cyber" disabled={loading}>
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Account
+                    INITIALIZE USER PROFILE
                   </Button>
                 </form>
               </TabsContent>

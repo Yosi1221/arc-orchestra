@@ -18,6 +18,11 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				'orbitron': ['Orbitron', 'monospace'],
+				'rajdhani': ['Rajdhani', 'sans-serif'],
+				'jetbrains': ['JetBrains Mono', 'monospace'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -67,17 +72,22 @@ export default {
 			backgroundImage: {
 				'gradient-primary': 'var(--gradient-primary)',
 				'gradient-secondary': 'var(--gradient-secondary)',
-				'gradient-subtle': 'var(--gradient-subtle)',
+				'gradient-accent': 'var(--gradient-accent)',
+				'gradient-cyber': 'var(--gradient-cyber)',
 				'gradient-hero': 'var(--gradient-hero)',
+				'gradient-card': 'var(--gradient-card)',
 			},
 			boxShadow: {
-				'elegant': 'var(--shadow-elegant)',
-				'glow': 'var(--shadow-glow)',
-				'card': 'var(--shadow-card)',
+				'cyan': 'var(--shadow-cyan)',
+				'neon': 'var(--shadow-neon)',
+				'purple': 'var(--shadow-purple)',
+				'green': 'var(--shadow-green)',
+				'tech': 'var(--shadow-tech)',
 			},
 			transitionTimingFunction: {
-				'smooth': 'var(--transition-smooth)',
-				'bounce': 'var(--transition-bounce)',
+				'cyber': 'var(--transition-cyber)',
+				'glow': 'var(--transition-glow)',
+				'slide': 'var(--transition-slide)',
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -128,6 +138,21 @@ export default {
 					'50%': {
 						boxShadow: '0 0 40px hsl(var(--primary-glow) / 0.8)'
 					}
+				},
+				'cyber-scan': {
+					'0%': { transform: 'translateX(-100%)', opacity: '0' },
+					'50%': { opacity: '1' },
+					'100%': { transform: 'translateX(100%)', opacity: '0' }
+				},
+				'matrix-rain': {
+					'0%': { transform: 'translateY(-100%)', opacity: '0' },
+					'50%': { opacity: '1' },
+					'100%': { transform: 'translateY(100%)', opacity: '0' }
+				},
+				'neon-flicker': {
+					'0%, 100%': { opacity: '1' },
+					'50%': { opacity: '0.8' },
+					'75%': { opacity: '0.9' }
 				}
 			},
 			animation: {
@@ -135,7 +160,10 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.5s ease-out',
 				'slide-up': 'slide-up 0.3s ease-out',
-				'glow-pulse': 'glow-pulse 2s ease-in-out infinite'
+				'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+				'cyber-scan': 'cyber-scan 3s linear infinite',
+				'matrix-rain': 'matrix-rain 2s linear infinite',
+				'neon-flicker': 'neon-flicker 1.5s ease-in-out infinite'
 			}
 		}
 	},
