@@ -44,7 +44,7 @@ export function useSessions() {
         .order('session_date', { ascending: true });
 
       if (error) throw error;
-      setSessions(data || []);
+      setSessions((data || []) as Session[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -128,9 +128,16 @@ export function useSessions() {
       if (participantError) throw participantError;
 
       // Update participant count
-      const { error: updateError } = await supabase.rpc('increment_session_participants', {
-        session_id: sessionId
-      });
+      const { data: sessionData } = await supabase
+        .from('sessions')
+        .select('current_participants')
+        .eq('id', sessionId)
+        .single();
+      
+      const { error: updateError } = await supabase
+        .from('sessions')
+        .update({ current_participants: (sessionData?.current_participants || 0) + 1 })
+        .eq('id', sessionId);
 
       if (updateError) throw updateError;
 
@@ -155,9 +162,16 @@ export function useSessions() {
       if (participantError) throw participantError;
 
       // Update participant count
-      const { error: updateError } = await supabase.rpc('decrement_session_participants', {
-        session_id: sessionId
-      });
+      const { data: sessionData } = await supabase
+        .from('sessions')
+        .select('current_participants')
+        .eq('id', sessionId)
+        .single();
+      
+      const { error: updateError } = await supabase
+        .from('sessions')
+        .update({ current_participants: Math.max(0, (sessionData?.current_participants || 0) - 1) })
+        .eq('id', sessionId);
 
       if (updateError) throw updateError;
 

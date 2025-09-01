@@ -34,7 +34,7 @@ export function useAnnouncements() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAnnouncements(data || []);
+      setAnnouncements((data || []) as Announcement[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -113,7 +113,7 @@ export function useAnnouncements() {
 
       if (fetchError) throw fetchError;
 
-      const currentReadBy = announcement.read_by || [];
+      const currentReadBy = (announcement.read_by as string[]) || [];
       
       // Only update if user hasn't read it yet
       if (!currentReadBy.includes(user.id)) {
@@ -153,7 +153,7 @@ export function useAnnouncements() {
   const getUnreadCount = () => {
     if (!user) return 0;
     return announcements.filter(announcement => 
-      !announcement.read_by.includes(user.id)
+      !(announcement.read_by as string[]).includes(user.id)
     ).length;
   };
 
