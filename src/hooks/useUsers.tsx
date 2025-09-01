@@ -20,6 +20,32 @@ export interface UserProfile {
   updated_at: string;
   roles: string[];
   email: string;
+  // Additional profile fields
+  full_name: string | null;
+  student_id: string | null;
+  phone_number: string | null;
+  emergency_contact: string | null;
+  year_level: string | null;
+  campus: string | null;
+  gpa: number | null;
+  graduation_year: number | null;
+  current_address: string | null;
+  permanent_address: string | null;
+  city: string | null;
+  region: string | null;
+  previous_robotics_experience: string | null;
+  programming_experience: string | null;
+  hardware_experience: string | null;
+  competition_experience: string | null;
+  career_goals: string | null;
+  why_join_arc: string | null;
+  available_hours_per_week: string | null;
+  preferred_meeting_times: string | null;
+  can_attend_competitions: boolean | null;
+  can_work_weekends: boolean | null;
+  special_accommodations: string | null;
+  additional_info: string | null;
+  profile_complete: boolean | null;
 }
 
 export function useUsers() {
@@ -47,14 +73,16 @@ export function useUsers() {
 
       if (rolesError) throw rolesError;
 
-      // Filter sensitive data for admin access - only expose fields needed for user management
+      // Filter data based on profile completion status for admin access
       const combinedUsers: UserProfile[] = profiles.map(profile => {
         const roles = userRoles?.filter(ur => ur.user_id === profile.user_id).map(ur => ur.role) || [];
         
-        // For security: admins should not see sensitive personal information
+        // If profile is complete, admins can see basic academic info but not sensitive personal data
+        const isProfileComplete = profile.profile_complete;
+        
         const filteredProfile = {
           ...profile,
-          // Keep fields needed for user management
+          // Always visible fields for user management
           id: profile.id,
           user_id: profile.user_id,
           display_name: profile.display_name,
@@ -68,31 +96,35 @@ export function useUsers() {
           join_date: profile.join_date,
           created_at: profile.created_at,
           updated_at: profile.updated_at,
+          profile_complete: profile.profile_complete,
           
-          // Remove sensitive fields for admin view
-          full_name: null,
-          student_id: null,
+          // Show academic info for completed profiles only
+          full_name: isProfileComplete ? profile.full_name : null,
+          student_id: isProfileComplete ? profile.student_id : null,
+          year_level: isProfileComplete ? profile.year_level : null,
+          campus: isProfileComplete ? profile.campus : null,
+          gpa: isProfileComplete ? profile.gpa : null,
+          graduation_year: isProfileComplete ? profile.graduation_year : null,
+          
+          // Keep sensitive personal data private
           phone_number: null,
           emergency_contact: null,
           current_address: null,
           permanent_address: null,
           city: null,
           region: null,
-          gpa: null,
-          graduation_year: null,
-          previous_robotics_experience: null,
-          programming_experience: null,
-          hardware_experience: null,
-          competition_experience: null,
-          career_goals: null,
-          why_join_arc: null,
-          available_hours_per_week: null,
-          preferred_meeting_times: null,
-          can_attend_competitions: null,
-          can_work_weekends: null,
-          special_accommodations: null,
-          additional_info: null,
-          profile_complete: profile.profile_complete,
+          previous_robotics_experience: isProfileComplete ? profile.previous_robotics_experience : null,
+          programming_experience: isProfileComplete ? profile.programming_experience : null,
+          hardware_experience: isProfileComplete ? profile.hardware_experience : null,
+          competition_experience: isProfileComplete ? profile.competition_experience : null,
+          career_goals: isProfileComplete ? profile.career_goals : null,
+          why_join_arc: isProfileComplete ? profile.why_join_arc : null,
+          available_hours_per_week: isProfileComplete ? profile.available_hours_per_week : null,
+          preferred_meeting_times: isProfileComplete ? profile.preferred_meeting_times : null,
+          can_attend_competitions: isProfileComplete ? profile.can_attend_competitions : null,
+          can_work_weekends: isProfileComplete ? profile.can_work_weekends : null,
+          special_accommodations: null, // Keep private
+          additional_info: null, // Keep private
           
           roles,
           email: profile.display_name ? `${profile.display_name.toLowerCase().replace(' ', '.')}@arc.edu` : 'user@arc.edu'
@@ -190,6 +222,21 @@ export function useUsers() {
     },
   });
 
+  const exportToExcel = () => {
+    const completedUsers = users.filter(user => user.profile_complete);
+    
+    if (completedUsers.length === 0) {
+      toast({
+        title: "No Data",
+        description: "No completed profiles to export",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    return completedUsers;
+  };
+
   return {
     users,
     isLoading,
@@ -200,5 +247,6 @@ export function useUsers() {
     updateProfile: updateProfileMutation.mutate,
     isUpdatingRole: updateUserRoleMutation.isPending,
     isUpdatingProfile: updateProfileMutation.isPending,
+    exportToExcel,
   };
 }

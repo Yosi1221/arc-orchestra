@@ -6,12 +6,13 @@ import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { UserCard } from "@/components/users/UserCard";
 import { UserTable } from "@/components/users/UserTable";
 import { UserManagementDialog } from "@/components/users/UserManagementDialog";
-import { Plus, Search, Filter, Users, Grid, List, UserPlus, Settings, User } from "lucide-react";
+import { Plus, Search, Filter, Users, Grid, List, UserPlus, Settings, User, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
+import { exportStudentsToExcel } from "@/utils/exportUtils";
 import type { UserProfile } from "@/hooks/useUsers";
 
 const roleLabels = {
@@ -42,8 +43,21 @@ export default function Members() {
     updateUserRole, 
     updateProfile,
     isUpdatingRole,
-    isUpdatingProfile 
+    isUpdatingProfile,
+    exportToExcel
   } = useUsers();
+
+  // Handle Excel export
+  const handleExportToExcel = () => {
+    const completedUsers = exportToExcel();
+    if (completedUsers) {
+      exportStudentsToExcel(completedUsers);
+      toast({
+        title: "Export Successful",
+        description: `Exported ${completedUsers.length} completed student profiles to Excel`,
+      });
+    }
+  };
 
   // Check if current user needs to complete profile
   const currentUserProfile = users.find(u => u.user_id === user?.id);
@@ -214,6 +228,10 @@ export default function Members() {
               <Button className="btn-tech" onClick={() => setShowAdminActions(true)}>
                 <Settings className="w-4 h-4 mr-2" />
                 Admin Panel
+              </Button>
+              <Button className="btn-success" onClick={handleExportToExcel}>
+                <Download className="w-4 h-4 mr-2" />
+                Export to Excel
               </Button>
               <Button className="btn-cyber">
                 <UserPlus className="w-4 h-4 mr-2" />
