@@ -47,17 +47,58 @@ export function useUsers() {
 
       if (rolesError) throw rolesError;
 
-      // Get user emails from auth metadata
-      // For now, we'll use a simplified approach since auth.admin requires service role
-      // In a real app, you'd need proper admin access or store emails in profiles
+      // Filter sensitive data for admin access - only expose fields needed for user management
       const combinedUsers: UserProfile[] = profiles.map(profile => {
         const roles = userRoles?.filter(ur => ur.user_id === profile.user_id).map(ur => ur.role) || [];
         
-        return {
+        // For security: admins should not see sensitive personal information
+        const filteredProfile = {
           ...profile,
+          // Keep fields needed for user management
+          id: profile.id,
+          user_id: profile.user_id,
+          display_name: profile.display_name,
+          avatar_url: profile.avatar_url,
+          department: profile.department,
+          year: profile.year,
+          bio: profile.bio,
+          github_username: profile.github_username,
+          linkedin_username: profile.linkedin_username,
+          skills: profile.skills,
+          join_date: profile.join_date,
+          created_at: profile.created_at,
+          updated_at: profile.updated_at,
+          
+          // Remove sensitive fields for admin view
+          full_name: null,
+          student_id: null,
+          phone_number: null,
+          emergency_contact: null,
+          current_address: null,
+          permanent_address: null,
+          city: null,
+          region: null,
+          gpa: null,
+          graduation_year: null,
+          previous_robotics_experience: null,
+          programming_experience: null,
+          hardware_experience: null,
+          competition_experience: null,
+          career_goals: null,
+          why_join_arc: null,
+          available_hours_per_week: null,
+          preferred_meeting_times: null,
+          can_attend_competitions: null,
+          can_work_weekends: null,
+          special_accommodations: null,
+          additional_info: null,
+          profile_complete: profile.profile_complete,
+          
           roles,
           email: profile.display_name ? `${profile.display_name.toLowerCase().replace(' ', '.')}@arc.edu` : 'user@arc.edu'
         };
+
+        return filteredProfile;
       });
 
       return combinedUsers;
