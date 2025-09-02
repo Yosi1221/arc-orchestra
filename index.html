@@ -3,24 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ARC Portal - Alpha Robotics Club | Adama Science and Technology University</title>
-    <meta name="description" content="Join the Alpha Robotics Club at ASTU. Empowering future engineers through cutting-edge robotics, AI/ML, and innovation projects." />
+    
+    <!-- Title & Meta -->
+    <title>ARC Portal - Alpha Robotics Club | ASTU</title>
+    <meta name="description" content="Alpha Robotics Club at Adama Science and Technology University. Explore robotics, AI/ML, and innovation projects that empower future engineers." />
     <meta name="author" content="Alpha Robotics Club" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" 
+      rel="stylesheet"
+    >
 
-    <meta property="og:title" content="ARC Portal - Alpha Robotics Club" />
-    <meta property="og:description" content="Join the Alpha Robotics Club at ASTU. Empowering future engineers through cutting-edge robotics and innovation." />
+    <!-- Open Graph / Social Media -->
+    <meta property="og:title" content="ARC Portal - Alpha Robotics Club | ASTU" />
+    <meta property="og:description" content="Discover robotics, AI/ML, and innovation at the Alpha Robotics Club." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta property="og:url" content="https://arc-portal.vercel.app" />
 
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
+    <meta name="twitter:title" content="ARC Portal - Alpha Robotics Club" />
+    <meta name="twitter:description" content="Join the Alpha Robotics Club at ASTU and build the future with robotics and AI." />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- PWA Improvements -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Performance -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
   </head>
 
-  <body>
+  <body class="bg-slate-950 text-slate-100 font-inter antialiased">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
