@@ -23,6 +23,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/useProfile";
+import arcLogo from "@/assets/arc-logo.png";
 
 const navigationItems = [
   { name: "DASHBOARD", href: "/", icon: Home },
@@ -90,13 +91,18 @@ export function AppLayout() {
               <div className="p-4 border-b border-sidebar-border/50">
                 <div className="flex items-center justify-between">
                   <div className={`flex items-center space-x-3 ${!isSidebarOpen && 'justify-center'}`}>
-                    <div className="p-2 rounded-lg bg-gradient-primary border border-primary/20 shadow-cyan">
-                      <Bot className="h-6 w-6 text-primary-foreground animate-glow-pulse" />
+                    <div className="relative p-2 rounded-lg bg-gradient-to-br from-amber-400/10 to-amber-600/10 border border-amber-500/20">
+                      <img 
+                        src={arcLogo} 
+                        alt="Alpha Robotics Club" 
+                        className="h-8 w-8 object-contain drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]"
+                      />
+                      <div className="absolute inset-0 bg-amber-400/5 rounded-lg animate-pulse"></div>
                     </div>
                     {isSidebarOpen && (
                       <div>
-                        <h1 className="text-lg font-orbitron font-bold text-cyber-primary">ARC</h1>
-                        <p className="text-xs text-sidebar-foreground/70 font-jetbrains">&gt; ROBOTICS</p>
+                        <h1 className="text-lg font-orbitron font-bold bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 bg-clip-text text-transparent">ALPHA RC</h1>
+                        <p className="text-xs text-sidebar-foreground/70 font-jetbrains">&gt; ROBOTICS_CLUB</p>
                       </div>
                     )}
                   </div>

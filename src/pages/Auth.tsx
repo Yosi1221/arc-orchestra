@@ -13,6 +13,7 @@ import {
   Loader2, Bot, Shield, Users, GraduationCap,
   Mail, Lock, Eye, EyeOff, User
 } from 'lucide-react';
+import arcLogo from '@/assets/arc-logo.png';
 
 const Auth = () => {
   const [loading, setLoading] = useState(false);
@@ -290,12 +291,19 @@ const Auth = () => {
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center mb-6">
-            <div className="p-4 rounded-full bg-gradient-primary border-2 border-primary/30 shadow-neon animate-glow-pulse">
-              <GraduationCap className="h-10 w-10 text-primary-foreground" />
+            <div className="relative p-6 rounded-full bg-gradient-to-br from-amber-400/10 via-amber-500/5 to-amber-600/10 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.4)] animate-glow-pulse">
+              <img 
+                src={arcLogo} 
+                alt="Alpha Robotics Club" 
+                className="h-20 w-20 object-contain drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+              />
+              <div className="absolute inset-0 rounded-full bg-amber-400/10 animate-pulse"></div>
             </div>
           </div>
-          <h1 className="text-4xl font-orbitron font-bold text-cyber-primary mb-2 animate-neon-flicker">
-            ARC PORTAL
+          <h1 className="text-4xl font-orbitron font-bold mb-2 animate-neon-flicker">
+            <span className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 bg-clip-text text-transparent">
+              ARC PORTAL
+            </span>
           </h1>
           <p className="text-cyber-accent font-rajdhani font-medium text-lg">
             ALPHA ROBOTICS CLUB
