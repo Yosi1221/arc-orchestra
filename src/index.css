@@ -101,7 +101,7 @@
   /* Cyber Button System */
   .btn-cyber {
     @apply relative bg-gradient-to-r from-primary via-primary-glow to-primary text-primary-foreground font-orbitron font-semibold
-           border border-primary/30 shadow-cyan hover:shadow-neon transition-cyber hover:scale-105
+           border border-primary/30 shadow-cyan hover:shadow-neon transition-all duration-500 ease-out hover:scale-105
            before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent
            before:translate-x-[-100%] hover:before:translate-x-[100%] before:transition-transform before:duration-700
            uppercase tracking-wider;
@@ -109,33 +109,33 @@
 
   .btn-neon {
     @apply relative bg-transparent border-2 border-primary text-primary font-orbitron font-bold
-           hover:bg-primary hover:text-primary-foreground hover:shadow-neon transition-cyber
+           hover:bg-primary hover:text-primary-foreground hover:shadow-neon transition-all duration-500 ease-out
            hover:scale-105 active:scale-95 uppercase tracking-widest;
   }
 
   .btn-matrix {
     @apply bg-gradient-to-r from-secondary to-green-400 text-secondary-foreground font-jetbrains font-semibold
-           border border-secondary/30 shadow-green hover:shadow-lg transition-cyber hover:scale-105
+           border border-secondary/30 shadow-green hover:shadow-lg transition-all duration-500 ease-out hover:scale-105
            uppercase tracking-wide;
   }
 
   /* Cyber Card System */
   .card-cyber {
     @apply relative bg-gradient-card backdrop-blur-xl border border-border/30 shadow-tech
-           hover:shadow-cyan hover:border-primary/50 transition-cyber hover:-translate-y-2
+           hover:shadow-cyan hover:border-primary/50 transition-all duration-500 ease-out hover:-translate-y-2
            before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/5 before:to-transparent
            before:opacity-0 hover:before:opacity-100 before:transition-opacity before:duration-500;
   }
 
   .card-neon {
     @apply bg-card/50 backdrop-blur-md border-2 border-primary/20 shadow-cyan
-           hover:border-primary hover:shadow-neon transition-cyber hover:scale-[1.02]
+           hover:border-primary hover:shadow-neon transition-all duration-500 ease-out hover:scale-[1.02]
            relative overflow-hidden;
   }
 
   .card-matrix {
     @apply bg-gradient-to-br from-card to-secondary/5 border border-secondary/30 shadow-green
-           hover:shadow-lg hover:border-secondary transition-cyber;
+           hover:shadow-lg hover:border-secondary transition-all duration-500 ease-out;
   }
 
   /* Cyber Typography */
