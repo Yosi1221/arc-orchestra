@@ -96,6 +96,8 @@ const Auth = () => {
         description: "Please solve the captcha correctly",
         variant: "destructive",
       });
+      setCaptcha(generateCaptcha());
+      setCaptchaInput("");
       return;
     }
 
@@ -111,7 +113,7 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const redirectUrl = `${window.location.origin}/`;
+      const redirectUrl = `${window.location.origin}/profile/setup`;
       
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -126,7 +128,8 @@ const Auth = () => {
       });
 
       if (error) {
-        if (error.message.includes('User already registered')) {
+        console.error("Signup error:", error);
+        if (error.message.includes('User already registered') || error.message.includes('already been registered')) {
           toast({
             title: "Account exists",
             description: "An account with this email already exists. Please login instead.",
@@ -139,34 +142,44 @@ const Auth = () => {
             variant: "destructive",
           });
         }
-      } else if (data.user) {
+        setLoading(false);
+        return;
+      }
+
+      if (data.user) {
         // Check if email confirmation is required
         if (!data.session) {
           // Email confirmation required
           toast({
-            title: "Registration Successful!",
-            description: `Welcome to ARC! A confirmation email has been sent to ${email}. Please check your inbox to activate your account.`,
+            title: "Check your email!",
+            description: "We've sent you a confirmation link. Please check your email to complete registration.",
+            duration: 6000,
           });
+          
+          // Reset form
+          setEmail("");
+          setPassword("");
+          setConfirmPassword("");
+          setFullName("");
+          setSelectedRole("");
+          setCaptchaInput("");
+          setAcceptTerms(false);
+          setCaptcha(generateCaptcha());
         } else {
           // Auto-login successful (confirmation disabled)
           toast({
             title: "Welcome to ARC!",
             description: "Your account has been created successfully.",
           });
-          navigate('/profile/setup');
+          
+          // Small delay to ensure profile is created by trigger
+          setTimeout(() => {
+            navigate('/profile/setup');
+          }, 500);
         }
-        
-        // Reset form
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
-        setFullName("");
-        setSelectedRole("");
-        setCaptchaInput("");
-        setAcceptTerms(false);
-        setCaptcha(generateCaptcha());
       }
     } catch (error: any) {
+      console.error("Signup exception:", error);
       toast({
         title: "Error",
         description: "An unexpected error occurred. Please try again.",
