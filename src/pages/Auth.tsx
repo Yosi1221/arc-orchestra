@@ -462,11 +462,11 @@ const Auth = () => {
 
                       <div 
                         className={`p-4 border-2 rounded-lg cursor-pointer transition-cyber card-cyber ${
-                          selectedRole === 'member' 
+                          selectedRole === 'user' 
                             ? 'border-primary bg-primary/10 shadow-cyan' 
                             : 'border-border/30 hover:border-primary/50'
                         }`}
-                        onClick={() => setSelectedRole('member')}
+                        onClick={() => setSelectedRole('user')}
                       >
                         <div className="flex items-center space-x-3">
                           <Users className="w-6 h-6 text-primary animate-glow-pulse" />
