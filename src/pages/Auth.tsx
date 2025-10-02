@@ -149,12 +149,37 @@ const Auth = () => {
       if (data.user) {
         // Check if email confirmation is required
         if (!data.session) {
-          // Email confirmation required
-          toast({
-            title: "Check your email!",
-            description: "We've sent you a confirmation link. Please check your email to complete registration.",
-            duration: 6000,
-          });
+          // Email confirmation required - send confirmation email via edge function
+          try {
+            const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
+              body: {
+                email: email,
+                name: fullName || email,
+                role: selectedRole
+              }
+            });
+
+            if (emailError) {
+              console.error("Error sending confirmation email:", emailError);
+              toast({
+                title: "Account Created",
+                description: "Your account was created, but there was an issue sending the confirmation email. Please check your email or contact support.",
+                variant: "destructive",
+              });
+            } else {
+              toast({
+                title: "Check your email!",
+                description: `We've sent a confirmation link to ${email}. Please check your inbox to complete registration.`,
+                duration: 6000,
+              });
+            }
+          } catch (emailError) {
+            console.error("Exception sending confirmation email:", emailError);
+            toast({
+              title: "Account Created",
+              description: "Your account was created. Please check your email for the confirmation link.",
+            });
+          }
           
           // Reset form
           setEmail("");
