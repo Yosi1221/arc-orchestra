@@ -52,92 +52,7 @@ export function useUsers() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: users = [], isLoading, error } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      // Get all profiles first
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('*');
-
-      if (profilesError) throw profilesError;
-
-      if (!profiles || profiles.length === 0) {
-        return [];
-      }
-
-      // Get roles for each user
-      const { data: userRoles, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('user_id, role');
-
-      if (rolesError) throw rolesError;
-
-      // Filter data based on profile completion status for admin access
-      const combinedUsers: UserProfile[] = profiles.map(profile => {
-        const roles = userRoles?.filter(ur => ur.user_id === profile.user_id).map(ur => ur.role) || [];
-        
-        // If profile is complete, admins can see basic academic info but not sensitive personal data
-        const isProfileComplete = profile.profile_complete;
-        
-        const filteredProfile = {
-          ...profile,
-          // Always visible fields for user management
-          id: profile.id,
-          user_id: profile.user_id,
-          display_name: profile.display_name,
-          avatar_url: profile.avatar_url,
-          department: profile.department,
-          year: profile.year,
-          bio: profile.bio,
-          github_username: profile.github_username,
-          linkedin_username: profile.linkedin_username,
-          skills: profile.skills,
-          join_date: profile.join_date,
-          created_at: profile.created_at,
-          updated_at: profile.updated_at,
-          profile_complete: profile.profile_complete,
-          
-          // Show academic info for completed profiles only
-          full_name: isProfileComplete ? profile.full_name : null,
-          student_id: isProfileComplete ? profile.student_id : null,
-          year_level: isProfileComplete ? profile.year_level : null,
-          campus: isProfileComplete ? profile.campus : null,
-          gpa: isProfileComplete ? profile.gpa : null,
-          graduation_year: isProfileComplete ? profile.graduation_year : null,
-          
-          // Keep sensitive personal data private
-          phone_number: null,
-          emergency_contact: null,
-          current_address: null,
-          permanent_address: null,
-          city: null,
-          region: null,
-          previous_robotics_experience: isProfileComplete ? profile.previous_robotics_experience : null,
-          programming_experience: isProfileComplete ? profile.programming_experience : null,
-          hardware_experience: isProfileComplete ? profile.hardware_experience : null,
-          competition_experience: isProfileComplete ? profile.competition_experience : null,
-          career_goals: isProfileComplete ? profile.career_goals : null,
-          why_join_arc: isProfileComplete ? profile.why_join_arc : null,
-          available_hours_per_week: isProfileComplete ? profile.available_hours_per_week : null,
-          preferred_meeting_times: isProfileComplete ? profile.preferred_meeting_times : null,
-          can_attend_competitions: isProfileComplete ? profile.can_attend_competitions : null,
-          can_work_weekends: isProfileComplete ? profile.can_work_weekends : null,
-          special_accommodations: null, // Keep private
-          additional_info: null, // Keep private
-          
-          roles,
-          email: profile.display_name ? `${profile.display_name.toLowerCase().replace(' ', '.')}@arc.edu` : 'user@arc.edu'
-        };
-
-        return filteredProfile;
-      });
-
-      return combinedUsers;
-    },
-    enabled: !!user,
-  });
-
+  // First check if current user is admin
   const { data: currentUserRole } = useQuery({
     queryKey: ['current-user-role', user?.id],
     queryFn: async () => {
@@ -153,6 +68,105 @@ export function useUsers() {
     },
     enabled: !!user?.id,
   });
+
+  const isAdmin = currentUserRole === 'admin';
+
+  const { data: users = [], isLoading, error } = useQuery({
+    queryKey: ['users', isAdmin],
+    queryFn: async () => {
+      // Admins can see full profiles, regular users see public profiles only
+      if (isAdmin) {
+        // Admin: Get complete profiles with sensitive data
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('*');
+
+        if (profilesError) throw profilesError;
+
+        if (!profiles || profiles.length === 0) {
+          return [];
+        }
+
+        // Get roles for each user
+        const { data: userRoles, error: rolesError } = await supabase
+          .from('user_roles')
+          .select('user_id, role');
+
+        if (rolesError) throw rolesError;
+
+        const combinedUsers: UserProfile[] = profiles.map(profile => {
+          const roles = userRoles?.filter(ur => ur.user_id === profile.user_id).map(ur => ur.role) || [];
+          
+          return {
+            ...profile,
+            roles,
+            email: profile.display_name ? `${profile.display_name.toLowerCase().replace(' ', '.')}@arc.edu` : 'user@arc.edu'
+          };
+        });
+
+        return combinedUsers;
+      } else {
+        // Regular user: Get public profiles only (safe fields)
+        const { data: profiles, error: profilesError } = await supabase
+          .from('public_profiles')
+          .select('*');
+
+        if (profilesError) throw profilesError;
+
+        if (!profiles || profiles.length === 0) {
+          return [];
+        }
+
+        // Get roles for each user
+        const { data: userRoles, error: rolesError } = await supabase
+          .from('user_roles')
+          .select('user_id, role');
+
+        if (rolesError) throw rolesError;
+
+        const combinedUsers: UserProfile[] = profiles.map(profile => {
+          const roles = userRoles?.filter(ur => ur.user_id === profile.user_id).map(ur => ur.role) || [];
+          
+          return {
+            ...profile,
+            updated_at: profile.created_at, // Use created_at as fallback for updated_at
+            year: null, // Not in public_profiles view
+            // Set sensitive fields to null for non-admin users
+            full_name: null,
+            student_id: null,
+            phone_number: null,
+            emergency_contact: null,
+            year_level: null,
+            campus: null,
+            gpa: null,
+            graduation_year: null,
+            current_address: null,
+            permanent_address: null,
+            city: null,
+            region: null,
+            previous_robotics_experience: null,
+            programming_experience: null,
+            hardware_experience: null,
+            competition_experience: null,
+            career_goals: null,
+            why_join_arc: null,
+            available_hours_per_week: null,
+            preferred_meeting_times: null,
+            can_attend_competitions: null,
+            can_work_weekends: null,
+            special_accommodations: null,
+            additional_info: null,
+            roles,
+            email: profile.display_name ? `${profile.display_name.toLowerCase().replace(' ', '.')}@arc.edu` : 'user@arc.edu'
+          };
+        });
+
+        return combinedUsers;
+      }
+    },
+    enabled: !!user && currentUserRole !== undefined,
+  });
+
 
   const updateUserRoleMutation = useMutation({
     mutationFn: async ({ userId, newRole }: { userId: string; newRole: string }) => {
@@ -242,7 +256,7 @@ export function useUsers() {
     isLoading,
     error,
     currentUserRole,
-    isAdmin: currentUserRole === 'admin',
+    isAdmin,
     updateUserRole: (userId: string, newRole: string) => updateUserRoleMutation.mutate({ userId, newRole }),
     updateProfile: updateProfileMutation.mutate,
     isUpdatingRole: updateUserRoleMutation.isPending,

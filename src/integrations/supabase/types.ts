@@ -377,7 +377,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          department: string | null
+          display_name: string | null
+          github_username: string | null
+          id: string | null
+          join_date: string | null
+          linkedin_username: string | null
+          profile_complete: boolean | null
+          project_interests: Json | null
+          skills: string[] | null
+          user_id: string | null
+          year: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          department?: string | null
+          display_name?: string | null
+          github_username?: string | null
+          id?: string | null
+          join_date?: string | null
+          linkedin_username?: string | null
+          profile_complete?: boolean | null
+          project_interests?: Json | null
+          skills?: string[] | null
+          user_id?: string | null
+          year?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          department?: string | null
+          display_name?: string | null
+          github_username?: string | null
+          id?: string | null
+          join_date?: string | null
+          linkedin_username?: string | null
+          profile_complete?: boolean | null
+          project_interests?: Json | null
+          skills?: string[] | null
+          user_id?: string | null
+          year?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
