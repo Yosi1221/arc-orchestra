@@ -139,33 +139,21 @@ const Auth = () => {
             variant: "destructive",
           });
         }
-      } else if (data.user && !data.user.email_confirmed_at) {
-        // Send custom welcome email
-        try {
-          const confirmUrl = `${window.location.origin}/auth/confirm?token=${data.user.id}`;
-          
-          const { data: emailData, error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
-            body: {
-              name: fullName,
-              email: email,
-              role: selectedRole,
-            }
-          });
-
-          if (emailError) {
-            console.error('Email sending error:', emailError);
-          }
-          
+      } else if (data.user) {
+        // Check if email confirmation is required
+        if (!data.session) {
+          // Email confirmation required
           toast({
-            title: "Account Created!",
-            description: `Welcome to ARC! We've sent a confirmation email to ${email}. Please check your inbox to activate your account.`,
+            title: "Registration Successful!",
+            description: `Welcome to ARC! A confirmation email has been sent to ${email}. Please check your inbox to activate your account.`,
           });
-        } catch (emailError) {
-          console.error('Failed to send welcome email:', emailError);
+        } else {
+          // Auto-login successful (confirmation disabled)
           toast({
-            title: "Account Created!",
-            description: `Your account has been created successfully. Please check your email for confirmation instructions.`,
+            title: "Welcome to ARC!",
+            description: "Your account has been created successfully.",
           });
+          navigate('/profile/setup');
         }
         
         // Reset form
