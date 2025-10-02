@@ -539,83 +539,120 @@ const Auth = () => {
                     </div>
                   </div>
 
-                  {/* Captcha */}
-                  <div className="space-y-2">
-                    <Label htmlFor="captcha" className="font-orbitron font-semibold text-primary">SECURITY VERIFICATION</Label>
-                    <div className="flex items-center space-x-3">
-                      <div className="flex-1">
-                        <div className="p-4 bg-card/50 border border-primary/30 rounded-lg text-center font-jetbrains text-lg backdrop-blur-sm">
-                          <span className="text-cyber-primary">{captcha.num1}</span>
-                          <span className="text-muted-foreground mx-2">+</span>
-                          <span className="text-cyber-primary">{captcha.num2}</span>
-                          <span className="text-muted-foreground mx-2">=</span>
-                          <span className="text-accent">?</span>
+                  {/* Enhanced Captcha - Mobile Responsive */}
+                  <div className="space-y-3">
+                    <Label htmlFor="captcha" className="font-orbitron font-semibold text-primary flex items-center gap-2">
+                      <Shield className="w-4 h-4" />
+                      SECURITY VERIFICATION
+                    </Label>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="p-4 sm:p-5 bg-gradient-to-br from-card/80 to-card/40 border-2 border-primary/30 rounded-lg text-center font-jetbrains text-xl sm:text-2xl backdrop-blur-sm shadow-cyan hover:shadow-neon transition-all duration-300 hover:border-primary/50">
+                          <span className="text-cyber-primary font-bold drop-shadow-[0_0_8px_rgba(0,243,255,0.5)]">{captcha.num1}</span>
+                          <span className="text-muted-foreground mx-2 sm:mx-3">+</span>
+                          <span className="text-cyber-primary font-bold drop-shadow-[0_0_8px_rgba(0,243,255,0.5)]">{captcha.num2}</span>
+                          <span className="text-muted-foreground mx-2 sm:mx-3">=</span>
+                          <span className="text-accent text-2xl sm:text-3xl animate-pulse">?</span>
                         </div>
                       </div>
-                      <div className="w-20">
-                        <Input
-                          id="captcha"
-                          type="number"
-                          placeholder="?"
-                          value={captchaInput}
-                          onChange={(e) => setCaptchaInput(e.target.value)}
-                          className="text-center font-jetbrains border-primary/30 focus:border-primary"
-                          required
-                        />
+                      <div className="flex gap-2 sm:gap-3">
+                        <div className="flex-1 sm:w-24">
+                          <Input
+                            id="captcha"
+                            type="number"
+                            placeholder="?"
+                            value={captchaInput}
+                            onChange={(e) => setCaptchaInput(e.target.value)}
+                            className="text-center font-jetbrains text-lg sm:text-xl border-2 border-primary/30 focus:border-primary h-12 sm:h-auto bg-input/50 backdrop-blur-sm"
+                            required
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="btn-neon text-xs sm:text-sm px-3 sm:px-4 h-12 sm:h-auto min-w-[60px] whitespace-nowrap"
+                          onClick={() => {
+                            setCaptcha(generateCaptcha());
+                            setCaptchaInput('');
+                          }}
+                        >
+                          NEW
+                        </Button>
                       </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="btn-neon text-xs"
-                        onClick={() => {
-                          setCaptcha(generateCaptcha());
-                          setCaptchaInput('');
-                        }}
-                      >
-                        NEW
-                      </Button>
                     </div>
+                    <p className="text-xs text-muted-foreground font-jetbrains">
+                      &gt; Solve the equation to verify you're human
+                    </p>
                   </div>
 
-                  {/* Terms and Conditions */}
-                  <div className="flex items-start space-x-3 pt-2 p-4 border border-primary/20 rounded-lg bg-card/30">
-                    <input
-                      type="checkbox"
-                      id="terms"
-                      checked={acceptTerms}
-                      onChange={(e) => setAcceptTerms(e.target.checked)}
-                      className="mt-1 accent-primary"
-                      required
-                    />
-                    <Label htmlFor="terms" className="text-sm leading-relaxed font-rajdhani">
-                      I agree to the{' '}
-                      <button
-                        type="button"
-                        className="text-primary hover:text-primary-glow hover:underline font-orbitron font-semibold transition-glow"
-                        onClick={() => {
-                          toast({
-                            title: "TERMS & CONDITIONS",
-                            description: "By creating an account, you agree to follow club protocols, respect members, participate in projects, and maintain confidentiality of all robotics operations.",
-                          });
-                        }}
-                      >
-                        TERMS & CONDITIONS
-                      </button>{' '}
-                      and{' '}
-                      <button
-                        type="button"
-                        className="text-accent hover:text-accent/80 hover:underline font-orbitron font-semibold transition-glow"
-                        onClick={() => {
-                          toast({
-                            title: "PRIVACY PROTOCOL",
-                            description: "Your data is encrypted and secured according to university protocols. Information used solely for robotics operations and club management.",
-                          });
-                        }}
-                      >
-                        PRIVACY PROTOCOL
-                      </button>
-                    </Label>
+                  {/* Enhanced Terms and Conditions - Mobile Responsive */}
+                  <div className="space-y-3 pt-2">
+                    <div className="relative p-4 sm:p-5 border-2 border-primary/30 rounded-lg bg-gradient-to-br from-card/50 to-card/20 backdrop-blur-sm hover:border-primary/50 transition-all duration-300">
+                      {/* Glow effect on focus */}
+                      <div className="absolute inset-0 bg-primary/5 rounded-lg opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
+                      
+                      <div className="relative flex items-start gap-3 sm:gap-4">
+                        {/* Custom Styled Checkbox for Better Mobile UX */}
+                        <label htmlFor="terms" className="relative flex items-start cursor-pointer group">
+                          <input
+                            type="checkbox"
+                            id="terms"
+                            checked={acceptTerms}
+                            onChange={(e) => setAcceptTerms(e.target.checked)}
+                            className="sr-only peer"
+                            required
+                          />
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 min-w-[24px] sm:min-w-[28px] border-2 border-primary/50 rounded bg-input/50 peer-checked:bg-gradient-primary peer-checked:border-primary flex items-center justify-center transition-all duration-300 group-hover:border-primary group-hover:shadow-cyan peer-focus:ring-2 peer-focus:ring-primary/50 peer-focus:ring-offset-2 peer-focus:ring-offset-background">
+                            {acceptTerms && (
+                              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-primary-foreground animate-scale-in" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </div>
+                        </label>
+                        
+                        <div className="flex-1 min-w-0">
+                          <Label htmlFor="terms" className="text-sm sm:text-base leading-relaxed font-rajdhani cursor-pointer block">
+                            <span className="text-foreground">I agree to the </span>
+                            <button
+                              type="button"
+                              className="text-primary hover:text-primary-glow hover:underline font-orbitron font-semibold transition-all duration-300 inline-flex items-center gap-1 group/link"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                toast({
+                                  title: "⚡ TERMS & CONDITIONS",
+                                  description: "By creating an account, you agree to follow club protocols, respect members, participate in projects, and maintain confidentiality of all robotics operations.",
+                                  duration: 6000,
+                                });
+                              }}
+                            >
+                              TERMS & CONDITIONS
+                              <span className="text-xs opacity-0 group-hover/link:opacity-100 transition-opacity">→</span>
+                            </button>
+                            <span className="text-foreground"> and </span>
+                            <button
+                              type="button"
+                              className="text-accent hover:text-accent/80 hover:underline font-orbitron font-semibold transition-all duration-300 inline-flex items-center gap-1 group/link"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                toast({
+                                  title: "🔒 PRIVACY PROTOCOL",
+                                  description: "Your data is encrypted and secured according to university protocols. Information used solely for robotics operations and club management.",
+                                  duration: 6000,
+                                });
+                              }}
+                            >
+                              PRIVACY PROTOCOL
+                              <span className="text-xs opacity-0 group-hover/link:opacity-100 transition-opacity">→</span>
+                            </button>
+                          </Label>
+                          <p className="text-xs text-muted-foreground font-jetbrains mt-2 hidden sm:block">
+                            &gt; Click the links above to read full details
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   <Button type="submit" className="w-full btn-cyber" disabled={loading}>
