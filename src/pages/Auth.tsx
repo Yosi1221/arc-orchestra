@@ -302,9 +302,9 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-2 sm:p-4 relative overflow-hidden">
       {/* Cyber Grid Background */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,243,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,243,255,0.1)_1px,transparent_1px)] bg-[size:50px_50px] animate-cyber-scan opacity-20"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,243,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,243,255,0.1)_1px,transparent_1px)] bg-[size:30px_30px] sm:bg-[size:50px_50px] animate-cyber-scan opacity-20"></div>
       
       {/* Floating Particles */}
       <div className="absolute inset-0 overflow-hidden">
@@ -313,28 +313,28 @@ const Auth = () => {
         <div className="absolute top-1/2 right-1/3 w-1.5 h-1.5 bg-secondary rounded-full animate-matrix-rain"></div>
       </div>
 
-      <div className="w-full max-w-md space-y-6 relative z-10">
+      <div className="w-full max-w-md space-y-4 sm:space-y-6 relative z-10">
         {/* Header */}
         <div className="text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative p-6 rounded-full bg-gradient-to-br from-amber-400/10 via-amber-500/5 to-amber-600/10 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.4)] animate-glow-pulse">
+          <div className="flex justify-center mb-4 sm:mb-6">
+            <div className="relative p-4 sm:p-6 rounded-full bg-gradient-to-br from-amber-400/10 via-amber-500/5 to-amber-600/10 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.4)] animate-glow-pulse">
               <img 
                 src={arcLogo} 
                 alt="Alpha Robotics Club" 
-                className="h-20 w-20 object-contain drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                className="h-16 w-16 sm:h-20 sm:w-20 object-contain drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"
               />
               <div className="absolute inset-0 rounded-full bg-amber-400/10 animate-pulse"></div>
             </div>
           </div>
-          <h1 className="text-4xl font-orbitron font-bold mb-2 animate-neon-flicker">
+          <h1 className="text-2xl sm:text-4xl font-orbitron font-bold mb-2 animate-neon-flicker">
             <span className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 bg-clip-text text-transparent">
               ARC PORTAL
             </span>
           </h1>
-          <p className="text-cyber-accent font-rajdhani font-medium text-lg">
+          <p className="text-cyber-accent font-rajdhani font-medium text-base sm:text-lg">
             ALPHA ROBOTICS CLUB
           </p>
-          <p className="text-muted-foreground font-jetbrains text-sm mt-2">
+          <p className="text-muted-foreground font-jetbrains text-xs sm:text-sm mt-2">
             &gt; ADAMA SCIENCE & TECHNOLOGY UNIVERSITY
           </p>
         </div>

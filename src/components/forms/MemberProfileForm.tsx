@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
+import { AvatarUpload } from "@/components/ui/avatar-upload";
+import { useAuth } from "@/hooks/useAuth";
 import { User, GraduationCap, MapPin, Phone, Mail, Calendar, Plus, X } from "lucide-react";
 
 interface MemberProfileFormProps {
@@ -57,12 +59,15 @@ const skillsOptions = [
 ];
 
 export function MemberProfileForm({ onSubmit, onSkip, isLoading }: MemberProfileFormProps) {
+  const { user } = useAuth();
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     // Personal Information
     full_name: "",
     student_id: "",
     phone_number: "",
     emergency_contact: "",
+    avatar_url: null as string | null,
     
     // Academic Information
     department: "",
@@ -113,7 +118,7 @@ export function MemberProfileForm({ onSubmit, onSkip, isLoading }: MemberProfile
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+    onSubmit({ ...formData, avatar_url: avatarUrl });
   };
 
   const addSkill = (skill: string) => {
@@ -163,24 +168,37 @@ export function MemberProfileForm({ onSubmit, onSkip, isLoading }: MemberProfile
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 p-2 sm:p-4">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
         <Card className="card-tech border-primary/20">
           <CardHeader className="text-center">
-            <div className="flex items-center justify-center space-x-3 mb-4">
-              <GraduationCap className="w-10 h-10 text-primary" />
-              <div>
-                <CardTitle className="text-3xl font-bold text-gradient">
-                  Welcome to ARC
-                </CardTitle>
-                <p className="text-muted-foreground mt-2">
-                  Alpha Robotics Club - Adama Science and Technology University
-                </p>
+            <div className="flex flex-col items-center space-y-4 mb-4">
+              {/* Avatar Upload */}
+              {user && (
+                <AvatarUpload
+                  currentAvatarUrl={avatarUrl}
+                  userId={user.id}
+                  onAvatarChange={setAvatarUrl}
+                  size="lg"
+                  fallback={formData.full_name ? formData.full_name[0].toUpperCase() : 'U'}
+                />
+              )}
+              
+              <div className="flex items-center space-x-3">
+                <GraduationCap className="w-8 sm:w-10 h-8 sm:h-10 text-primary" />
+                <div>
+                  <CardTitle className="text-2xl sm:text-3xl font-bold text-gradient">
+                    Welcome to ARC
+                  </CardTitle>
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-2">
+                    Alpha Robotics Club - ASTU
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="bg-muted/30 rounded-lg p-4">
-              <p className="text-sm text-muted-foreground">
+            <div className="bg-muted/30 rounded-lg p-3 sm:p-4">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Please complete your profile to join our robotics community. 
                 This information helps us match you with suitable projects and teams.
               </p>

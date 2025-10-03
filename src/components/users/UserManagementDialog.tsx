@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarUpload } from "@/components/ui/avatar-upload";
 import { UserProfile } from "@/hooks/useUsers";
 import { X } from "lucide-react";
 
@@ -57,6 +58,7 @@ export function UserManagementDialog({
   onUpdateRole, 
   isUpdating 
 }: UserManagementDialogProps) {
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatar_url || null);
   const [formData, setFormData] = useState({
     display_name: user?.display_name || '',
     department: user?.department || '',
@@ -105,19 +107,23 @@ export function UserManagementDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center space-x-3">
-            <Avatar className="w-10 h-10">
-              <AvatarImage src={user.avatar_url || ""} alt={user.display_name || user.email} />
-              <AvatarFallback className="bg-gradient-primary text-primary-foreground">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <div>Manage User</div>
-              <div className="text-sm text-muted-foreground font-normal">{user.email}</div>
-            </div>
-          </DialogTitle>
+          <DialogTitle>Manage User</DialogTitle>
         </DialogHeader>
+
+        {/* Avatar Upload Section */}
+        <div className="flex flex-col items-center py-4 border-b">
+          <AvatarUpload
+            currentAvatarUrl={avatarUrl}
+            userId={user.user_id}
+            onAvatarChange={setAvatarUrl}
+            size="lg"
+            fallback={initials}
+          />
+          <div className="text-center mt-3">
+            <p className="font-semibold">{user.display_name || user.email}</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
 
         <div className="space-y-6">
           {/* Role Management */}
