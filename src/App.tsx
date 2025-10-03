@@ -12,6 +12,8 @@ import Tasks from "./pages/Tasks";
 import Members from "./pages/Members";
 import Calendar from "./pages/Calendar";
 import Announcements from "./pages/Announcements";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import CreateProject from "./pages/CreateProject";
@@ -28,6 +30,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/" element={<AppLayout />}>
               <Route index element={<Dashboard />} />
