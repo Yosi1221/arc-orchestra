@@ -6,10 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarUpload } from "@/components/ui/avatar-upload";
 import { UserProfile } from "@/hooks/useUsers";
-import { X } from "lucide-react";
+import { X, Trash2 } from "lucide-react";
 
 interface UserManagementDialogProps {
   user: UserProfile | null;
@@ -17,6 +18,7 @@ interface UserManagementDialogProps {
   onClose: () => void;
   onUpdateProfile: (profile: Partial<UserProfile>) => void;
   onUpdateRole: (userId: string, newRole: string) => void;
+  onDeleteUser?: (userId: string) => void;
   isUpdating?: boolean;
 }
 
@@ -55,7 +57,8 @@ export function UserManagementDialog({
   isOpen, 
   onClose, 
   onUpdateProfile, 
-  onUpdateRole, 
+  onUpdateRole,
+  onDeleteUser, 
   isUpdating 
 }: UserManagementDialogProps) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatar_url || null);
@@ -243,13 +246,47 @@ export function UserManagementDialog({
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave} disabled={isUpdating} className="btn-tech">
-            {isUpdating ? 'Updating...' : 'Save Changes'}
-          </Button>
+        <DialogFooter className="gap-2 sm:justify-between">
+          {onDeleteUser && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" className="sm:mr-auto">
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete User
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete {user?.display_name || user?.email}'s account and all associated data. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      if (user) {
+                        onDeleteUser(user.user_id);
+                        onClose();
+                      }
+                    }}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={isUpdating} className="btn-tech">
+              {isUpdating ? 'Updating...' : 'Save Changes'}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

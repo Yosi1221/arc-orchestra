@@ -236,6 +236,38 @@ export function useUsers() {
     },
   });
 
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete user roles first
+      await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId);
+
+      // Delete user profile
+      const { error } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('user_id', userId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({
+        title: "Success",
+        description: "User deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete user",
+        variant: "destructive",
+      });
+    },
+  });
+
   const exportToExcel = () => {
     const completedUsers = users.filter(user => user.profile_complete);
     
@@ -259,8 +291,10 @@ export function useUsers() {
     isAdmin,
     updateUserRole: (userId: string, newRole: string) => updateUserRoleMutation.mutate({ userId, newRole }),
     updateProfile: updateProfileMutation.mutate,
+    deleteUser: (userId: string) => deleteUserMutation.mutate(userId),
     isUpdatingRole: updateUserRoleMutation.isPending,
     isUpdatingProfile: updateProfileMutation.isPending,
+    isDeletingUser: deleteUserMutation.isPending,
     exportToExcel,
   };
 }

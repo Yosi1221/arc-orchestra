@@ -42,8 +42,10 @@ export default function Members() {
     currentUserRole,
     updateUserRole, 
     updateProfile,
+    deleteUser,
     isUpdatingRole,
     isUpdatingProfile,
+    isDeletingUser,
     exportToExcel
   } = useUsers();
 
@@ -408,7 +410,8 @@ export default function Members() {
         }}
         onUpdateProfile={updateProfile}
         onUpdateRole={updateUserRole}
-        isUpdating={isUpdatingProfile || isUpdatingRole}
+        onDeleteUser={isAdmin ? deleteUser : undefined}
+        isUpdating={isUpdatingProfile || isUpdatingRole || isDeletingUser}
       />
     </div>
   );
