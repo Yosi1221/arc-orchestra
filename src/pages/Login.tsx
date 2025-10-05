@@ -17,8 +17,14 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [assembled, setAssembled] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAssembled(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -124,32 +130,54 @@ const Login = () => {
       </div>
 
       <div className="w-full max-w-md space-y-4 sm:space-y-6 relative z-10">
-        {/* Header */}
-        <div className="text-center">
+        {/* Header with Iron Man Assembly */}
+        <div className="text-center relative">
           <div className="flex justify-center mb-4 sm:mb-6">
-            <div className="relative p-4 sm:p-6 rounded-full bg-gradient-to-br from-amber-400/10 via-amber-500/5 to-amber-600/10 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.4)] animate-glow-pulse">
+            <div className={`relative p-4 sm:p-6 rounded-full bg-gradient-to-br from-amber-400/10 via-amber-500/5 to-amber-600/10 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.4)] ${
+              assembled ? 'animate-glow-pulse mask-assembled' : 'animate-ironman-center'
+            }`}>
               <img 
                 src={arcLogo} 
                 alt="Alpha Robotics Club" 
                 className="h-16 w-16 sm:h-20 sm:w-20 object-contain drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"
               />
               <div className="absolute inset-0 rounded-full bg-amber-400/10 animate-pulse"></div>
+              {/* Scan line effect */}
+              {assembled && (
+                <div className="absolute inset-0 overflow-hidden rounded-full pointer-events-none">
+                  <div className="absolute w-full h-1 bg-gradient-to-r from-transparent via-amber-400/50 to-transparent animate-[scan-line_2s_ease-in-out_infinite]"></div>
+                </div>
+              )}
             </div>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-orbitron font-bold mb-2 animate-neon-flicker">
-            <span className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 bg-clip-text text-transparent">
-              ARC PORTAL
-            </span>
-          </h1>
-          <p className="text-cyber-accent font-rajdhani font-medium text-base sm:text-lg">
-            ALPHA ROBOTICS CLUB
-          </p>
-          <p className="text-muted-foreground font-jetbrains text-xs sm:text-sm mt-2">
-            &gt; ADAMA SCIENCE & TECHNOLOGY UNIVERSITY
-          </p>
+          
+          {/* Top Panel */}
+          <div className={assembled ? 'animate-ironman-panel-top' : 'opacity-0'} style={{ animationDelay: '0.1s' }}>
+            <h1 className="text-2xl sm:text-4xl font-orbitron font-bold mb-2">
+              <span className="bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 bg-clip-text text-transparent">
+                ARC PORTAL
+              </span>
+            </h1>
+          </div>
+          
+          {/* Center Panels */}
+          <div className={assembled ? 'animate-ironman-panel-left' : 'opacity-0'} style={{ animationDelay: '0.2s' }}>
+            <p className="text-cyber-accent font-rajdhani font-medium text-base sm:text-lg">
+              ALPHA ROBOTICS CLUB
+            </p>
+          </div>
+          
+          {/* Bottom Panel */}
+          <div className={assembled ? 'animate-ironman-panel-bottom' : 'opacity-0'} style={{ animationDelay: '0.3s' }}>
+            <p className="text-muted-foreground font-jetbrains text-xs sm:text-sm mt-2">
+              &gt; ADAMA SCIENCE & TECHNOLOGY UNIVERSITY
+            </p>
+          </div>
         </div>
 
-        <Card className="card-cyber border-primary/20 shadow-neon backdrop-blur-xl">
+        <Card className={`card-cyber border-primary/20 shadow-neon backdrop-blur-xl relative overflow-hidden ${
+          assembled ? 'animate-ironman-panel-right mask-assembled' : 'opacity-0'
+        }`} style={{ animationDelay: '0.4s' }}>
           <CardHeader className="space-y-2">
             <CardTitle className="text-2xl text-center font-orbitron text-cyber-primary">
               SYSTEM ACCESS
