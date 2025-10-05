@@ -23,6 +23,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/useProfile";
+import { TeamChatbot } from "@/components/chatbot/TeamChatbot";
 import arcLogo from "@/assets/arc-logo.png";
 
 const navigationItems = [
@@ -193,6 +194,9 @@ export function AppLayout() {
             </div>
           </div>
         </div>
+
+        {/* AI Chatbot */}
+        <TeamChatbot />
       </div>
     </ProtectedRoute>
   );
