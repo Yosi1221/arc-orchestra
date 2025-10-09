@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { AvatarUpload } from '@/components/ui/avatar-upload';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Settings as SettingsIcon, 
@@ -159,7 +160,18 @@ const Settings = () => {
                   Update your personal information and profile details
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <Label>Profile Photo</Label>
+                  <AvatarUpload
+                    currentAvatarUrl={profile.avatar_url}
+                    userId={user?.id || ''}
+                    onAvatarChange={(url) => setProfile(prev => ({ ...prev, avatar_url: url || '' }))}
+                    size="lg"
+                    fallback={profile.display_name?.charAt(0) || 'U'}
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="display_name">Display Name</Label>
                   <Input
@@ -178,16 +190,6 @@ const Settings = () => {
                     onChange={(e) => setProfile(prev => ({ ...prev, bio: e.target.value }))}
                     placeholder="Tell us about yourself..."
                     rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="avatar_url">Avatar URL</Label>
-                  <Input
-                    id="avatar_url"
-                    value={profile.avatar_url}
-                    onChange={(e) => setProfile(prev => ({ ...prev, avatar_url: e.target.value }))}
-                    placeholder="https://example.com/avatar.jpg"
                   />
                 </div>
 

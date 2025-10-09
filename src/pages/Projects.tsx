@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Plus, 
@@ -9,8 +9,11 @@ import {
   MoreVertical,
   Eye,
   Edit,
-  Trash2
+  Trash2,
+  Loader2
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,81 +32,6 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 
-const projects = [
-  {
-    id: 1,
-    name: "Autonomous Rover",
-    description: "Developing a self-navigating rover for competition using advanced sensors and AI pathfinding algorithms.",
-    status: "active",
-    progress: 75,
-    priority: "high",
-    members: ["Alex Chen", "Maya Patel", "Jake Wilson", "Emma Davis"],
-    deadline: "Dec 15, 2024",
-    category: "Competition",
-    budget: "$2,500"
-  },
-  {
-    id: 2,
-    name: "AI Vision System",
-    description: "Computer vision system for object detection and classification using TensorFlow and OpenCV.",
-    status: "pending",
-    progress: 45,
-    priority: "medium",
-    members: ["Sarah Kim", "Dev Sharma"],
-    deadline: "Jan 20, 2025",
-    category: "Research",
-    budget: "$1,200"
-  },
-  {
-    id: 3,
-    name: "Robotic Arm V2",
-    description: "Enhanced 6-DOF robotic arm with improved precision and payload capacity for lab demonstrations.",
-    status: "active",
-    progress: 90,
-    priority: "high",
-    members: ["Mike Johnson", "Lisa Zhang", "Tom Brown"],
-    deadline: "Nov 30, 2024",
-    category: "Hardware",
-    budget: "$3,800"
-  },
-  {
-    id: 4,
-    name: "Drone Swarm Communication",
-    description: "Implementing mesh networking for coordinated drone swarm behaviors and formations.",
-    status: "planning",
-    progress: 15,
-    priority: "low",
-    members: ["Rachel Green", "Chris Lee"],
-    deadline: "Mar 15, 2025",
-    category: "Research",
-    budget: "$1,800"
-  },
-  {
-    id: 5,
-    name: "Smart Workshop Assistant",
-    description: "IoT system for inventory management and tool tracking in the robotics lab.",
-    status: "completed",
-    progress: 100,
-    priority: "medium",
-    members: ["Amy Foster", "Jason Park", "Nina Rodriguez"],
-    deadline: "Oct 15, 2024",
-    category: "Software",
-    budget: "$900"
-  },
-  {
-    id: 6,
-    name: "Bipedal Walking Robot",
-    description: "Humanoid robot focusing on dynamic balance and natural gait patterns.",
-    status: "active",
-    progress: 60,
-    priority: "high",
-    members: ["Kevin Wu", "Sophie Martinez", "Daniel Kim", "Zara Ahmed"],
-    deadline: "Feb 28, 2025",
-    category: "Competition",
-    budget: "$4,200"
-  }
-];
-
 const statusColors = {
   active: "status-active",
   pending: "status-pending", 
@@ -120,8 +48,38 @@ const priorityColors = {
 
 export default function Projects() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [projects, setProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const fetchProjects = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      setProjects(data || []);
+    } catch (error: any) {
+      console.error("Error fetching projects:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load projects. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredProjects = projects.filter(project => {
     const matchesSearch = project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -180,9 +138,17 @@ export default function Projects() {
         </CardContent>
       </Card>
 
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )}
+
       {/* Project Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredProjects.map((project, index) => (
+      {!loading && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredProjects.map((project, index) => (
           <Card key={project.id} className="card-tech animate-slide-up" style={{ animationDelay: `${index * 100}ms` }}>
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
@@ -230,14 +196,8 @@ export default function Projects() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Progress</span>
-                  <span className="font-medium">{project.progress}%</span>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-gradient-secondary h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${project.progress}%` }}
-                  />
+                  <span className="text-muted-foreground">Status</span>
+                  <span className="font-medium">{project.status || 'planning'}</span>
                 </div>
               </div>
 
@@ -245,15 +205,17 @@ export default function Projects() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <Users className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">{project.members.length} members</span>
+                    <span className="text-muted-foreground">{project.estimated_members || 0} members needed</span>
                   </div>
                   <span className="font-medium text-secondary">{project.budget}</span>
                 </div>
                 
-                <div className="flex items-center space-x-2">
-                  <Calendar className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">{project.deadline}</span>
-                </div>
+                {project.deadline && (
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">{new Date(project.deadline).toLocaleDateString()}</span>
+                  </div>
+                )}
               </div>
 
               <Button className="w-full btn-cyber" size="sm" onClick={() => console.log(`Viewing project: ${project.name}`)}>
@@ -261,10 +223,11 @@ export default function Projects() {
               </Button>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {filteredProjects.length === 0 && (
+      {!loading && filteredProjects.length === 0 && (
         <Card className="card-tech">
           <CardContent className="p-12 text-center">
             <div className="text-muted-foreground">
