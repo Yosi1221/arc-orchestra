@@ -81,6 +81,33 @@ export default function Projects() {
     }
   };
 
+  const handleDeleteProject = async (projectId: string) => {
+    if (!confirm("Are you sure you want to delete this project?")) return;
+
+    try {
+      const { error } = await supabase
+        .from("projects")
+        .delete()
+        .eq("id", projectId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: "Project deleted successfully",
+      });
+
+      fetchProjects();
+    } catch (error: any) {
+      console.error("Error deleting project:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete project",
+        variant: "destructive",
+      });
+    }
+  };
+
   const filteredProjects = projects.filter(project => {
     const matchesSearch = project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          project.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -163,15 +190,15 @@ export default function Projects() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => console.log(`Viewing project ${project.id}`)}>
+                    <DropdownMenuItem onClick={() => navigate(`/projects/${project.id}`)}>
                       <Eye className="w-4 h-4 mr-2" />
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => console.log(`Editing project ${project.id}`)}>
+                    <DropdownMenuItem onClick={() => navigate(`/projects/${project.id}/edit`)}>
                       <Edit className="w-4 h-4 mr-2" />
                       Edit Project
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive" onClick={() => console.log(`Deleting project ${project.id}`)}>
+                    <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteProject(project.id)}>
                       <Trash2 className="w-4 h-4 mr-2" />
                       Delete
                     </DropdownMenuItem>
@@ -218,7 +245,7 @@ export default function Projects() {
                 )}
               </div>
 
-              <Button className="w-full btn-cyber" size="sm" onClick={() => console.log(`Viewing project: ${project.name}`)}>
+              <Button className="w-full btn-cyber" size="sm" onClick={() => navigate(`/projects/${project.id}`)}>
                 View Project
               </Button>
             </CardContent>

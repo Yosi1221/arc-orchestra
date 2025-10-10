@@ -92,14 +92,14 @@ export function AvatarUpload({
 
       if (updateError) throw updateError;
 
-      if (onAvatarChange) {
-        onAvatarChange(publicUrl);
-      }
-
       toast({
         title: "Success",
         description: "Avatar updated successfully",
       });
+
+      if (onAvatarChange) {
+        onAvatarChange(publicUrl);
+      }
     } catch (error: any) {
       console.error('Error uploading avatar:', error);
       toast({

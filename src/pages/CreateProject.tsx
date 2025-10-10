@@ -14,7 +14,7 @@ interface ProjectData {
   budget: string;
   goals: string[];
   requirements: string[];
-  estimatedMembers: number;
+  estimated_members: number;
 }
 
 export default function CreateProject() {
@@ -44,7 +44,7 @@ export default function CreateProject() {
           priority: projectData.priority,
           deadline: projectData.deadline || null,
           budget: projectData.budget,
-          estimated_members: projectData.estimatedMembers,
+          estimated_members: projectData.estimated_members,
           goals: projectData.goals,
           requirements: projectData.requirements,
           created_by: user.id,

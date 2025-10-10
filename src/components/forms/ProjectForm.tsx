@@ -14,6 +14,8 @@ interface ProjectFormProps {
   onSubmit: (data: ProjectData) => void;
   onCancel: () => void;
   isLoading?: boolean;
+  initialData?: any;
+  isEditing?: boolean;
 }
 
 interface ProjectData {
@@ -25,7 +27,7 @@ interface ProjectData {
   budget: string;
   goals: string[];
   requirements: string[];
-  estimatedMembers: number;
+  estimated_members: number;
 }
 
 const categories = [
@@ -43,18 +45,24 @@ const priorities = [
   { value: "high", label: "High Priority", color: "bg-gradient-to-r from-red-500 to-rose-400 text-white" }
 ];
 
-export function ProjectForm({ onSubmit, onCancel, isLoading }: ProjectFormProps) {
+export function ProjectForm({ 
+  onSubmit, 
+  onCancel, 
+  isLoading = false,
+  initialData,
+  isEditing = false 
+}: ProjectFormProps) {
   const { user } = useAuth();
   const [formData, setFormData] = useState<ProjectData>({
-    name: "",
-    description: "",
-    category: "",
-    priority: "medium",
-    deadline: "",
-    budget: "",
-    goals: [],
-    requirements: [],
-    estimatedMembers: 3
+    name: initialData?.name || "",
+    description: initialData?.description || "",
+    category: initialData?.category || "",
+    priority: initialData?.priority || "medium",
+    deadline: initialData?.deadline || "",
+    budget: initialData?.budget || "",
+    goals: initialData?.goals || [],
+    requirements: initialData?.requirements || [],
+    estimated_members: initialData?.estimated_members || 3
   });
   
   const [newGoal, setNewGoal] = useState("");
@@ -134,10 +142,10 @@ export function ProjectForm({ onSubmit, onCancel, isLoading }: ProjectFormProps)
           <CardHeader>
             <CardTitle className="text-2xl text-gradient flex items-center gap-2">
               <Target className="w-6 h-6" />
-              Create New Project
+              {isEditing ? 'Edit Project' : 'Create New Project'}
             </CardTitle>
             <p className="text-muted-foreground">
-              Define your robotics project goals, requirements, and timeline
+              {isEditing ? 'Update your robotics project goals, requirements, and timeline' : 'Define your robotics project goals, requirements, and timeline'}
             </p>
           </CardHeader>
           <CardContent>
@@ -254,8 +262,8 @@ export function ProjectForm({ onSubmit, onCancel, isLoading }: ProjectFormProps)
                       type="number"
                       min="1"
                       max="20"
-                      value={formData.estimatedMembers}
-                      onChange={(e) => setFormData(prev => ({ ...prev, estimatedMembers: parseInt(e.target.value) || 1 }))}
+                      value={formData.estimated_members}
+                      onChange={(e) => setFormData(prev => ({ ...prev, estimated_members: parseInt(e.target.value) || 1 }))}
                       className="w-24"
                     />
                     <span className="text-sm text-muted-foreground">members</span>
@@ -331,7 +339,7 @@ export function ProjectForm({ onSubmit, onCancel, isLoading }: ProjectFormProps)
                   Cancel
                 </Button>
                 <Button type="submit" className="btn-tech" disabled={isLoading}>
-                  {isLoading ? "Creating..." : "Create Project"}
+                  {isLoading ? (isEditing ? "Updating..." : "Creating...") : (isEditing ? "Update Project" : "Create Project")}
                 </Button>
               </div>
             </form>

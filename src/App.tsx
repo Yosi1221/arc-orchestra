@@ -19,6 +19,8 @@ import NotFound from "./pages/NotFound";
 import CreateProject from "./pages/CreateProject";
 import ProfileSetup from "./pages/ProfileSetup";
 import Settings from "./pages/Settings";
+import ProjectDetails from "./pages/ProjectDetails";
+import EditProject from "./pages/EditProject";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +39,8 @@ const App = () => (
               <Route index element={<Dashboard />} />
               <Route path="projects" element={<Projects />} />
               <Route path="projects/create" element={<CreateProject />} />
+              <Route path="projects/:id" element={<ProjectDetails />} />
+              <Route path="projects/:id/edit" element={<EditProject />} />
               <Route path="tasks" element={<Tasks />} />
               <Route path="members" element={<Members />} />
               <Route path="calendar" element={<Calendar />} />
